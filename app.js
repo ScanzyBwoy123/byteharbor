@@ -8,4 +8,10 @@ function notify(message) {
 }
 document.getElementById("new-deployment").addEventListener("click", () => notify("Deployment setup is coming next."));
 document.getElementById("empty-create").addEventListener("click", () => notify("Deployment setup is coming next."));
-document.getElementById("refresh").addEventListener("click", () => notify("Dashboard is up to date."));
+document.getElementById("refresh").addEventListener("click", () => notify("No runtime is connected yet."));
+document.getElementById("restart-preview").addEventListener("click", () => notify("Connect a runtime before restarting a bot."));
+document.getElementById("stop-preview").addEventListener("click", () => notify("No running bot to stop."));
+document.getElementById("more-preview").addEventListener("click", () => notify("Project options will be added with deployment setup."));
+document.getElementById("search-logs").addEventListener("click", () => notify("Log search will be available after runtime connection."));
+document.getElementById("clear-logs").addEventListener("click", () => notify("There are no logs to clear."));
+document.getElementById("copy-logs").addEventListener("click", () => notify("There are no logs to copy."));
