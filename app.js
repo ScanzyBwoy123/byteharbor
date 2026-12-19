@@ -131,18 +131,17 @@ async function loadMetrics(silent=false) {
     const metrics=data.metrics||{};
     const cpu=latestMetric(metrics,"cpu");
     const memory=latestMetric(metrics,"memory");
-    const disk=latestMetric(metrics,"diskUsage");
     const ingress=latestMetric(metrics,"networkIngress");
     const egress=latestMetric(metrics,"networkEgress");
     setCard(0,displayMetric(cpu),cpu?.unit==="pct"?cpu.value:null);
     setCard(1,displayMetric(memory),memory?.unit==="pct"?memory.value:null);
-    setCard(2,displayMetric(disk),disk?.unit==="pct"?disk.value:null);
+    setCard(2,"Container required");
     const network=ingress&&egress?{value:ingress.value+egress.value,unit:ingress.unit}:ingress||egress;
     setCard(3,displayMetric(network));
-    const stamp=[cpu,memory,disk,ingress,egress].filter(Boolean).length;
+    const stamp=[cpu,memory,ingress,egress].filter(Boolean).length;
     const note=document.querySelector(".preview-note");
     note.textContent=stamp
-      ? "Live Northflank metrics · latest available samples from the last 20 minutes. Values may be unavailable when a container has no recent samples."
+      ? "Live Northflank metrics · latest samples from the last 20 minutes. Disk usage needs a container selector and is not connected yet."
       : "Northflank returned no recent metric samples for this service.";
   } catch (error) {
     setCard(0,"Unavailable");
