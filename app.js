@@ -19,6 +19,18 @@ const servicePicker = document.getElementById("log-service");
 const sourcePicker = document.getElementById("log-source");
 const searchInput = document.getElementById("log-search");
 
+function formatAge(timestamp) {
+  if (!timestamp) return null;
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (days) return days + "d " + hours + "h";
+  if (hours) return hours + "h " + minutes + "m";
+  return minutes + "m";
+}
 function statusLabel(service) {
   if (service.deploymentStatus === "COMPLETED") return "Deployed";
   if (service.deploymentStatus) return service.deploymentStatus.replaceAll("_", " ");
@@ -48,6 +60,35 @@ function populateServicePicker(projects) {
   else {
     const nexabot = entries.find(entry => entry.label.toLowerCase().includes("nexabot"));
     if (nexabot) servicePicker.value = nexabot.value;
+  }
+}
+async function loadSelectedServiceDetails() {
+  const target = selectedService();
+  if (!target) return;
+  const uptime = document.getElementById("service-uptime");
+  const uptimeNote = document.getElementById("service-uptime-note");
+  const statusNode = document.getElementById("service-status");
+  uptime.textContent = "…";
+  uptimeNote.textContent = "Checking Northflank";
+  try {
+    const params = new URLSearchParams(target);
+    const response = await fetch(API + "/api/northflank/service?" + params.toString(), {cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok || !data.connected || !data.service) throw new Error(data.error || "Service details unavailable.");
+    const service = data.service;
+    document.querySelector(".server-identity h3").textContent = service.name;
+    const state = service.deploymentStatus || "UNKNOWN";
+    const dotClass = state === "COMPLETED" ? "status-dot" : "offline-dot";
+    statusNode.innerHTML = '<span class="' + dotClass + '"></span> ' + state.replaceAll("_", " ") + ' <span class="runtime-tag">Node.js</span>';
+    const age = formatAge(service.deploymentTransition);
+    uptime.textContent = state === "COMPLETED" && age ? age : "—";
+    uptimeNote.textContent = state === "COMPLETED" && service.deploymentTransition
+      ? "Since " + new Date(service.deploymentTransition).toLocaleString()
+      : "No completed deployment timestamp";
+  } catch (error) {
+    uptime.textContent = "—";
+    uptimeNote.textContent = "Service details unavailable";
+    statusNode.innerHTML = '<span class="offline-dot"></span> Status unavailable <span class="runtime-tag">Node.js</span>';
   }
 }
 async function loadLogs(silent=false) {
@@ -150,7 +191,7 @@ document.getElementById("copy-logs").addEventListener("click",async () => {
     notify("Clipboard access is unavailable in this browser.");
   }
 });
-servicePicker.addEventListener("change",() => loadLogs());
+servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); });
 sourcePicker.addEventListener("change",() => loadLogs());
 searchInput.addEventListener("keydown",event => {
   if (event.key === "Enter") loadLogs();
