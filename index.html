@@ -15,6 +15,7 @@
       <div class="workspace-label">WORKSPACE</div>
       <a class="nav-item active" href="#overview">▦ <span>Overview</span></a>
       <a class="nav-item" href="#deployments">◈ <span>Deployments</span></a>
+      <a class="nav-item" href="#server-preview">▤ <span>Server console</span></a>
       <a class="nav-item" href="#activity">◷ <span>Activity</span></a>
       <div class="sidebar-bottom"><div class="status-dot"></div><span>Platform preview</span></div>
     </aside>
@@ -29,6 +30,29 @@
         <article class="stat-card"><span class="stat-label">Running</span><strong>0</strong><span class="stat-note">Currently online</span></article>
         <article class="stat-card"><span class="stat-label">Workspace status</span><strong class="status-text"><i class="status-dot"></i> Ready</strong><span class="stat-note">Dashboard initialized</span></article>
       </section>
+
+      <section class="server-preview section" id="server-preview">
+        <div class="section-heading"><div><p class="eyebrow">SERVER MANAGEMENT</p><h2>Deployment overview</h2></div><span class="demo-pill">UI PREVIEW</span></div>
+        <div class="server-card">
+          <div class="server-head">
+            <div class="server-identity"><div class="server-icon">JS</div><div><h3>Your bot project</h3><div class="server-subtitle"><span class="offline-dot"></span> Not connected <span class="runtime-tag">Node.js</span></div></div></div>
+            <div class="server-actions"><button class="icon-button" id="restart-preview" aria-label="Restart preview">↻</button><button class="icon-button" id="stop-preview" aria-label="Stop preview">■</button><button class="icon-button more-button" id="more-preview" aria-label="More options">•••</button></div>
+          </div>
+          <div class="resource-grid">
+            <div class="resource"><span>CPU</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Memory</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Storage</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Network</span><strong>—</strong><small>Waiting for runtime</small></div>
+            <div class="resource"><span>Uptime</span><strong>—</strong><small>Not deployed</small></div>
+          </div>
+          <div class="console-panel">
+            <div class="console-heading"><div><strong>Console</strong><span>Deployment logs</span></div><div class="console-tools"><button id="search-logs" aria-label="Search logs">⌕</button><button id="clear-logs" aria-label="Clear logs">⌫</button><button id="copy-logs" aria-label="Copy logs">▢</button></div></div>
+            <div class="console-body"><span class="console-prompt">byteharbor</span><p>Runtime connection required.</p><p class="console-muted">Your bot output and error logs will appear here after deployment.</p></div>
+          </div>
+        </div>
+        <p class="preview-note">This is a layout preview. No bot is running and no server resources are being measured yet.</p>
+      </section>
+
       <section class="section" id="deployments">
         <div class="section-heading"><div><p class="eyebrow">PROJECTS</p><h2>Your deployments</h2></div><button class="quiet-button" id="refresh">Refresh ↻</button></div>
         <div class="empty-state"><div class="empty-icon">⌘</div><h3>No deployments yet</h3><p>Your bots and applications will appear here after you add them.</p><button class="secondary-button" id="empty-create">Create your first deployment</button></div>
