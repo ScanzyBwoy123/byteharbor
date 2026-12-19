@@ -1,6 +1,8 @@
 const API = "https://dangote-host-api.ddangote701.workers.dev";
 const toast = document.getElementById("toast");
 let toastTimer;
+let currentLogsText = "";
+let logPollTimer = null;
 function notify(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -12,40 +14,86 @@ const deploymentsSection = document.getElementById("deployments");
 const emptyState = document.querySelector(".empty-state");
 const deploymentModal = document.getElementById("deployment-modal");
 const deploymentForm = document.getElementById("deployment-form");
+const consoleBody = document.getElementById("console-body");
+const servicePicker = document.getElementById("log-service");
+const sourcePicker = document.getElementById("log-source");
+const searchInput = document.getElementById("log-search");
 
 function statusLabel(service) {
   if (service.deploymentStatus === "COMPLETED") return "Deployed";
   if (service.deploymentStatus) return service.deploymentStatus.replaceAll("_", " ");
   return service.buildStatus === "SUCCESS" ? "Built · status unavailable" : "Status unavailable";
 }
-function addServiceCard(project, service) {
-  const card = document.createElement("article");
-  card.className = "draft-card";
-  const details = document.createElement("div");
-  const name = document.createElement("strong");
-  name.textContent = service.name;
-  const repo = document.createElement("small");
-  repo.textContent = project.projectName + " · " + service.serviceType + " · Build: " + (service.buildStatus || "Unknown");
-  details.append(name, repo);
-  const state = document.createElement("span");
-  state.className = "draft-state";
-  state.textContent = statusLabel(service);
-  card.append(details, state);
-  deploymentsSection.appendChild(card);
+function showConsole(message) {
+  consoleBody.textContent = message;
+}
+function selectedService() {
+  const parts = servicePicker.value.split("|");
+  return parts.length === 2 ? {projectId:parts[0],serviceId:parts[1]} : null;
+}
+function populateServicePicker(projects) {
+  const previous = servicePicker.value;
+  const entries = projects.flatMap(project => (project.services||[]).map(service => ({
+    value: project.projectId + "|" + service.id,
+    label: service.name + " · " + project.projectName
+  })));
+  servicePicker.replaceChildren();
+  entries.forEach(entry => {
+    const option = document.createElement("option");
+    option.value = entry.value;
+    option.textContent = entry.label;
+    servicePicker.appendChild(option);
+  });
+  if (entries.some(entry => entry.value === previous)) servicePicker.value = previous;
+  else {
+    const nexabot = entries.find(entry => entry.label.toLowerCase().includes("nexabot"));
+    if (nexabot) servicePicker.value = nexabot.value;
+  }
+}
+async function loadLogs(silent=false) {
+  const target = selectedService();
+  if (!target) {
+    showConsole("No Northflank service is available to load logs.");
+    return;
+  }
+  if (!silent) showConsole("Fetching " + sourcePicker.value + " logs from Northflank…");
+  const params = new URLSearchParams({
+    projectId:target.projectId,
+    serviceId:target.serviceId,
+    logSource:sourcePicker.value,
+    lineLimit:"150",
+    duration:"1800"
+  });
+  const term = searchInput.value.trim();
+  if (term) params.set("search",term);
+  try {
+    const response = await fetch(API + "/api/northflank/logs?" + params.toString(), {cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok || !data.connected) throw new Error(data.error || "Log request failed.");
+    const lines = (data.logs||[]).slice().reverse().map(entry => {
+      const stamp = entry.ts ? new Date(entry.ts).toLocaleString() : "time unavailable";
+      return "[" + stamp + "] " + String(entry.log ?? "");
+    });
+    currentLogsText = lines.join("\n");
+    showConsole(currentLogsText || "No " + data.logSource + " log lines were returned for the selected time range.");
+  } catch (error) {
+    currentLogsText = "";
+    showConsole("Could not load logs: " + error.message);
+    if (!silent) notify("Log request failed: " + error.message);
+  }
 }
 async function loadResources() {
   const refresh = document.getElementById("refresh");
   refresh.disabled = true;
   refresh.textContent = "Refreshing…";
   try {
-    const response = await fetch(API + "/api/northflank/resources", { cache: "no-store" });
+    const response = await fetch(API + "/api/northflank/resources", {cache:"no-store"});
     const data = await response.json();
     if (!response.ok || !data.connected) throw new Error(data.error || "Northflank connection failed.");
     deploymentsSection.querySelectorAll(".live-service-card").forEach(card => card.remove());
-    const services = data.projects.flatMap(project => project.services.map(service => ({ project, service })));
+    const services = data.projects.flatMap(project => project.services.map(service => ({project,service})));
     emptyState.hidden = services.length > 0;
-    services.forEach(({ project, service }) => {
-      const before = deploymentsSection.querySelector(".empty-state");
+    services.forEach(({project,service}) => {
       const card = document.createElement("article");
       card.className = "draft-card live-service-card";
       const details = document.createElement("div");
@@ -53,24 +101,29 @@ async function loadResources() {
       name.textContent = service.name;
       const meta = document.createElement("small");
       meta.textContent = project.projectName + " · " + service.serviceType + " · Build: " + (service.buildStatus || "Unknown");
-      details.append(name, meta);
+      details.append(name,meta);
       const state = document.createElement("span");
       state.className = "draft-state";
       state.textContent = statusLabel(service);
-      card.append(details, state);
-      deploymentsSection.insertBefore(card, before);
+      card.append(details,state);
+      deploymentsSection.insertBefore(card,emptyState);
     });
     document.getElementById("deployment-count").textContent = String(services.length);
-    const runningStat = document.querySelector(".stats-grid .stat-card:nth-child(2) strong");
-    runningStat.textContent = String(services.filter(({service}) => service.deploymentStatus === "COMPLETED").length);
+    document.querySelector(".stats-grid .stat-card:nth-child(2) strong").textContent =
+      String(services.filter(({service}) => service.deploymentStatus === "COMPLETED").length);
     document.querySelector(".stats-grid .stat-card:nth-child(2) .stat-label").textContent = "Deployed";
-    const subtitle = document.querySelector(".server-subtitle");
-    subtitle.innerHTML = '<span class="status-dot"></span> Northflank connected <span class="runtime-tag">Node.js</span>';
+    document.querySelector(".server-subtitle").innerHTML = '<span class="status-dot"></span> Northflank connected <span class="runtime-tag">Node.js</span>';
     document.querySelector(".server-identity h3").textContent = "NexaBot";
     document.querySelector(".preview-pill").textContent = "CONNECTED";
     document.querySelector(".demo-pill").textContent = "LIVE DATA";
-    document.querySelector(".console-body").innerHTML = '<span class="console-prompt">dangote-host</span><p>Northflank API connected successfully.</p><p class="console-muted">' + services.length + ' services found across ' + data.projects.length + ' project(s). Refresh to check again.</p>';
+    populateServicePicker(data.projects);
+    showConsole("Northflank API connected. Select a service and log type, then refresh to retrieve logs.");
+    await loadLogs(true);
     notify("Northflank services refreshed.");
+    if (logPollTimer) clearInterval(logPollTimer);
+    logPollTimer = setInterval(() => {
+      if (sourcePicker.value === "runtime") loadLogs(true);
+    },15000);
   } catch (error) {
     notify("Could not load Northflank: " + error.message);
   } finally {
@@ -79,30 +132,46 @@ async function loadResources() {
   }
 }
 
-document.getElementById("refresh").addEventListener("click", loadResources);
-document.getElementById("restart-preview").addEventListener("click", () => notify("Restart controls are not enabled yet."));
-document.getElementById("stop-preview").addEventListener("click", () => notify("Stop controls are not enabled yet."));
-document.getElementById("more-preview").addEventListener("click", () => notify("More service controls are coming next."));
-document.getElementById("search-logs").addEventListener("click", () => notify("Live log streaming is not connected yet."));
-document.getElementById("clear-logs").addEventListener("click", () => notify("No live logs are loaded."));
-document.getElementById("copy-logs").addEventListener("click", () => notify("No live logs are loaded."));
+document.getElementById("refresh").addEventListener("click",loadResources);
+document.getElementById("restart-preview").addEventListener("click",() => notify("Restart controls are not enabled yet."));
+document.getElementById("stop-preview").addEventListener("click",() => notify("Stop controls are not enabled yet."));
+document.getElementById("more-preview").addEventListener("click",() => notify("More service controls are coming next."));
+document.getElementById("search-logs").addEventListener("click",() => loadLogs());
+document.getElementById("clear-logs").addEventListener("click",() => {
+  currentLogsText = "";
+  showConsole("Visible log output cleared. This does not delete logs from Northflank.");
+});
+document.getElementById("copy-logs").addEventListener("click",async () => {
+  if (!currentLogsText) return notify("There are no loaded logs to copy.");
+  try {
+    await navigator.clipboard.writeText(currentLogsText);
+    notify("Logs copied.");
+  } catch {
+    notify("Clipboard access is unavailable in this browser.");
+  }
+});
+servicePicker.addEventListener("change",() => loadLogs());
+sourcePicker.addEventListener("change",() => loadLogs());
+searchInput.addEventListener("keydown",event => {
+  if (event.key === "Enter") loadLogs();
+});
 
 function openDeploymentModal() {
   deploymentModal.hidden = false;
   document.getElementById("project-name").focus();
 }
 function closeDeploymentModal() { deploymentModal.hidden = true; }
-document.getElementById("new-deployment").addEventListener("click", openDeploymentModal);
-document.getElementById("empty-create").addEventListener("click", openDeploymentModal);
-document.getElementById("close-modal").addEventListener("click", closeDeploymentModal);
-document.getElementById("cancel-modal").addEventListener("click", closeDeploymentModal);
-deploymentModal.addEventListener("click", event => {
+document.getElementById("new-deployment").addEventListener("click",openDeploymentModal);
+document.getElementById("empty-create").addEventListener("click",openDeploymentModal);
+document.getElementById("close-modal").addEventListener("click",closeDeploymentModal);
+document.getElementById("cancel-modal").addEventListener("click",closeDeploymentModal);
+deploymentModal.addEventListener("click",event => {
   if (event.target === deploymentModal) closeDeploymentModal();
 });
-document.addEventListener("keydown", event => {
+document.addEventListener("keydown",event => {
   if (event.key === "Escape" && !deploymentModal.hidden) closeDeploymentModal();
 });
-deploymentForm.addEventListener("submit", event => {
+deploymentForm.addEventListener("submit",event => {
   event.preventDefault();
   const data = new FormData(deploymentForm);
   const repoUrl = String(data.get("repoUrl")).trim();
@@ -119,12 +188,12 @@ deploymentForm.addEventListener("submit", event => {
   name.textContent = String(data.get("projectName")).trim();
   const repo = document.createElement("small");
   repo.textContent = repoUrl;
-  details.append(name, repo);
+  details.append(name,repo);
   const state = document.createElement("span");
   state.className = "draft-state";
   state.textContent = "DRAFT · NOT DEPLOYED";
-  card.append(details, state);
-  deploymentsSection.insertBefore(card, emptyState);
+  card.append(details,state);
+  deploymentsSection.insertBefore(card,emptyState);
   emptyState.hidden = true;
   document.getElementById("deployment-count").textContent = String(deploymentsSection.querySelectorAll(".draft-card").length);
   closeDeploymentModal();
