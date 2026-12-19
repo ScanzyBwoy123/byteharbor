@@ -27,15 +27,15 @@
       </section>
       <section class="stats-grid" aria-label="Workspace summary">
         <article class="stat-card"><span class="stat-label">Deployments</span><strong id="deployment-count">0</strong><span class="stat-note">Your hosted projects</span></article>
-        <article class="stat-card"><span class="stat-label">Running</span><strong>0</strong><span class="stat-note">Currently online</span></article>
+        <article class="stat-card"><span class="stat-label">Deployed</span><strong id="deployed-count">0</strong><span class="stat-note">Completed deployments</span></article>
         <article class="stat-card"><span class="stat-label">Workspace status</span><strong class="status-text"><i class="status-dot"></i> Ready</strong><span class="stat-note">Dashboard initialized</span></article>
       </section>
 
       <section class="server-preview section" id="server-preview">
-        <div class="section-heading"><div><p class="eyebrow">SERVER MANAGEMENT</p><h2>Deployment overview</h2></div><span class="demo-pill">UI PREVIEW</span></div>
+        <div class="section-heading"><div><p class="eyebrow">SERVER MANAGEMENT</p><h2>Deployment overview</h2></div><span class="demo-pill">NORTHFLANK LIVE</span></div>
         <div class="server-card">
           <div class="server-head">
-            <div class="server-identity"><div class="server-icon">JS</div><div><h3>Your bot project</h3><div class="server-subtitle"><span class="offline-dot"></span> Not connected <span class="runtime-tag">Node.js</span></div></div></div>
+            <div class="server-identity"><div class="server-icon">JS</div><div><h3>Your bot project</h3><div class="server-subtitle" id="service-status"><span class="offline-dot"></span> Waiting for Northflank <span class="runtime-tag">Node.js</span></div></div></div>
             <div class="server-actions"><button class="icon-button" id="restart-preview" aria-label="Restart preview">↻</button><button class="icon-button" id="stop-preview" aria-label="Stop preview">■</button><button class="icon-button more-button" id="more-preview" aria-label="More options">•••</button></div>
           </div>
           <div class="resource-grid">
@@ -43,14 +43,14 @@
             <div class="resource"><span>Memory</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
             <div class="resource"><span>Storage</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
             <div class="resource"><span>Network</span><strong>—</strong><small>Waiting for runtime</small></div>
-            <div class="resource"><span>Uptime</span><strong>—</strong><small>Not deployed</small></div>
+            <div class="resource"><span>Deployment age</span><strong id="service-uptime">—</strong><small id="service-uptime-note">Waiting for service details</small></div>
           </div>
           <div class="console-panel">
             <div class="console-heading"><div><strong>Console</strong><span>Northflank deployment logs</span></div><div class="console-tools log-controls"><select id="log-service" aria-label="Choose service"><option value="">Loading services…</option></select><select id="log-source" aria-label="Log type"><option value="runtime">Runtime</option><option value="build">Build</option></select><input id="log-search" type="search" placeholder="Filter logs" aria-label="Filter logs"><button id="search-logs" aria-label="Refresh logs" title="Refresh logs">↻</button><button id="clear-logs" aria-label="Clear visible logs" title="Clear visible logs">⌫</button><button id="copy-logs" aria-label="Copy logs" title="Copy logs">▢</button></div></div>
             <div class="console-body" id="console-body"><span class="console-prompt">dangote-host</span><p>Loading Northflank logs…</p></div>
           </div>
         </div>
-        <p class="preview-note">This is a layout preview. No bot is running and no server resources are being measured yet.</p>
+        <p class="preview-note">Live deployment information is supplied by Northflank. CPU, memory and network metrics are not connected yet.</p>
       </section>
 
       <section class="section" id="deployments">
