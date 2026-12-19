@@ -133,7 +133,8 @@ async function loadMetrics(silent=false) {
     const memory=latestMetric(metrics,"memory");
     const ingress=latestMetric(metrics,"networkIngress");
     const egress=latestMetric(metrics,"networkEgress");
-    setCard(0,displayMetric(cpu),cpu?.unit==="pct"?cpu.value:null);
+    const cpuLabel=cpu ? (cpu.unit==="pct" ? cpu.value.toFixed(3)+"%" : displayMetric(cpu)) : "No data";
+    setCard(0,cpuLabel,cpu?.unit==="pct"?cpu.value:null);
     setCard(1,displayMetric(memory),memory?.unit==="pct"?memory.value:null);
     setCard(2,"Container required");
     const network=ingress&&egress?{value:ingress.value+egress.value,unit:ingress.unit}:ingress||egress;
@@ -157,6 +158,7 @@ async function loadMetrics(silent=false) {
 async function loadLogs(silent=false) {
   const target = selectedService();
   if (!target) {
+    currentLogsText = "";
     showConsole("No Northflank service is available to load logs.");
     return;
   }
@@ -184,6 +186,28 @@ async function loadLogs(silent=false) {
     currentLogsText = "";
     showConsole("Could not load logs: " + error.message);
     if (!silent) notify("Log request failed: " + error.message);
+  }
+}
+async function copyLogs() {
+  if (!currentLogsText.trim()) return notify("There are no loaded log lines to copy yet.");
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(currentLogsText);
+    } else {
+      const helper = document.createElement("textarea");
+      helper.value = currentLogsText;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      const copied = document.execCommand("copy");
+      helper.remove();
+      if (!copied) throw new Error("Copy command was rejected");
+    }
+    notify("Logs copied. Paste them into this chat.");
+  } catch {
+    notify("Could not copy automatically. Select the console text and copy it manually.");
   }
 }
 async function loadResources() {
@@ -248,15 +272,7 @@ document.getElementById("clear-logs").addEventListener("click",() => {
   currentLogsText = "";
   showConsole("Visible log output cleared. This does not delete logs from Northflank.");
 });
-document.getElementById("copy-logs").addEventListener("click",async () => {
-  if (!currentLogsText) return notify("There are no loaded logs to copy.");
-  try {
-    await navigator.clipboard.writeText(currentLogsText);
-    notify("Logs copied.");
-  } catch {
-    notify("Clipboard access is unavailable in this browser.");
-  }
-});
+document.getElementById("copy-logs").addEventListener("click",copyLogs);
 servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); loadMetrics(); });
 sourcePicker.addEventListener("change",() => loadLogs());
 searchInput.addEventListener("keydown",event => {
