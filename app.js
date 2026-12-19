@@ -150,14 +150,14 @@ async function loadResources() {
       deploymentsSection.insertBefore(card,emptyState);
     });
     document.getElementById("deployment-count").textContent = String(services.length);
-    document.querySelector(".stats-grid .stat-card:nth-child(2) strong").textContent =
+    document.getElementById("deployed-count").textContent =
       String(services.filter(({service}) => service.deploymentStatus === "COMPLETED").length);
-    document.querySelector(".stats-grid .stat-card:nth-child(2) .stat-label").textContent = "Deployed";
     document.querySelector(".server-subtitle").innerHTML = '<span class="status-dot"></span> Northflank connected <span class="runtime-tag">Node.js</span>';
     document.querySelector(".server-identity h3").textContent = "NexaBot";
     document.querySelector(".preview-pill").textContent = "CONNECTED";
     document.querySelector(".demo-pill").textContent = "LIVE DATA";
     populateServicePicker(data.projects);
+    await loadSelectedServiceDetails();
     showConsole("Northflank API connected. Select a service and log type, then refresh to retrieve logs.");
     await loadLogs(true);
     notify("Northflank services refreshed.");
