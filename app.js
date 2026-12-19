@@ -91,6 +91,70 @@ async function loadSelectedServiceDetails() {
     statusNode.innerHTML = '<span class="offline-dot"></span> Status unavailable <span class="runtime-tag">Node.js</span>';
   }
 }
+function latestMetric(metrics,key) {
+  const metric=metrics?.[key];
+  const groups=metric?.values||[];
+  const latest=groups.map(group => {
+    const samples=group.data||[];
+    return samples.filter(sample => Number.isFinite(Number(sample.value))).sort((a,b) => new Date(b.ts)-new Date(a.ts))[0];
+  }).filter(Boolean);
+  if (!latest.length) return null;
+  return {value:latest.reduce((sum,sample)=>sum+Number(sample.value),0),unit:metric.metricInfo?.metricUnit||""};
+}
+function displayMetric(result) {
+  if (!result) return "No data";
+  const value=result.value;
+  const unit=result.unit;
+  if (unit==="pct") return value.toFixed(1)+"%";
+  if (unit==="mb") return value>=1024?(value/1024).toFixed(2)+" GB":value.toFixed(1)+" MB";
+  if (unit==="kbps") return value>=1000?(value/1000).toFixed(2)+" Mbps":value.toFixed(1)+" Kbps";
+  if (unit==="vCPU") return value.toFixed(3)+" vCPU";
+  return value.toFixed(2)+(unit?" "+unit:"");
+}
+async function loadMetrics(silent=false) {
+  const target=selectedService();
+  if (!target) return;
+  const cards=[...document.querySelectorAll(".resource-grid .resource")];
+  const setCard=(index,value,percent=null) => {
+    const card=cards[index];
+    if (!card) return;
+    card.querySelector("strong").textContent=value;
+    const meter=card.querySelector(".meter i");
+    if (meter) meter.style.width=percent===null?"0%":Math.max(0,Math.min(100,percent))+"%";
+  };
+  if (!silent) setCard(0,"Loading…");
+  try {
+    const params=new URLSearchParams(target);
+    const response=await fetch(API+"/api/northflank/metrics?"+params.toString(),{cache:"no-store"});
+    const data=await response.json();
+    if (!response.ok || !data.connected) throw new Error(data.error||"Metrics unavailable.");
+    const metrics=data.metrics||{};
+    const cpu=latestMetric(metrics,"cpu");
+    const memory=latestMetric(metrics,"memory");
+    const disk=latestMetric(metrics,"diskUsage");
+    const ingress=latestMetric(metrics,"networkIngress");
+    const egress=latestMetric(metrics,"networkEgress");
+    setCard(0,displayMetric(cpu),cpu?.unit==="pct"?cpu.value:null);
+    setCard(1,displayMetric(memory),memory?.unit==="pct"?memory.value:null);
+    setCard(2,displayMetric(disk),disk?.unit==="pct"?disk.value:null);
+    const network=ingress&&egress?{value:ingress.value+egress.value,unit:ingress.unit}:ingress||egress;
+    setCard(3,displayMetric(network));
+    const stamp=[cpu,memory,disk,ingress,egress].filter(Boolean).length;
+    const note=document.querySelector(".preview-note");
+    note.textContent=stamp
+      ? "Live Northflank metrics · latest available samples from the last 20 minutes. Values may be unavailable when a container has no recent samples."
+      : "Northflank returned no recent metric samples for this service.";
+  } catch (error) {
+    setCard(0,"Unavailable");
+    setCard(1,"Unavailable");
+    setCard(2,"Unavailable");
+    setCard(3,"Unavailable");
+    const note=document.querySelector(".preview-note");
+    note.textContent=error.message;
+    if (!silent) notify("Metrics unavailable: "+error.message);
+  }
+}
+
 async function loadLogs(silent=false) {
   const target = selectedService();
   if (!target) {
@@ -158,10 +222,13 @@ async function loadResources() {
     document.querySelector(".demo-pill").textContent = "LIVE DATA";
     populateServicePicker(data.projects);
     await loadSelectedServiceDetails();
+    await loadMetrics();
     showConsole("Northflank API connected. Select a service and log type, then refresh to retrieve logs.");
     await loadLogs(true);
     notify("Northflank services refreshed.");
     if (logPollTimer) clearInterval(logPollTimer);
+    if (window.metricPollTimer) clearInterval(window.metricPollTimer);
+    window.metricPollTimer = setInterval(() => loadMetrics(true),15000);
     logPollTimer = setInterval(() => {
       if (sourcePicker.value === "runtime") loadLogs(true);
     },15000);
@@ -191,7 +258,7 @@ document.getElementById("copy-logs").addEventListener("click",async () => {
     notify("Clipboard access is unavailable in this browser.");
   }
 });
-servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); });
+servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); loadMetrics(); });
 sourcePicker.addEventListener("change",() => loadLogs());
 searchInput.addEventListener("keydown",event => {
   if (event.key === "Enter") loadLogs();
