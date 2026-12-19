@@ -60,6 +60,29 @@
       <footer>ByteHarbor <span>•</span> Built for projects that keep moving.</footer>
     </main>
   </div>
+
+  <div class="modal-backdrop" id="deployment-modal" hidden>
+    <section class="deployment-modal" role="dialog" aria-modal="true" aria-labelledby="deployment-title">
+      <div class="modal-heading"><div><p class="eyebrow">NEW PROJECT</p><h2 id="deployment-title">Create deployment</h2></div><button class="modal-close" id="close-modal" type="button" aria-label="Close">×</button></div>
+      <p class="modal-intro">Connect a GitHub project and prepare its runtime settings.</p>
+      <form id="deployment-form">
+        <label for="project-name">Project name</label>
+        <input id="project-name" name="projectName" placeholder="e.g. NexaBot" required maxlength="40">
+        <label for="repo-url">GitHub repository URL</label>
+        <input id="repo-url" name="repoUrl" type="url" placeholder="https://github.com/owner/repository" required>
+        <div class="form-two">
+          <div><label for="runtime">Runtime</label><select id="runtime" name="runtime"><option>Node.js</option></select></div>
+          <div><label for="branch">Branch</label><input id="branch" name="branch" value="main" required></div>
+        </div>
+        <label for="install-command">Install command</label>
+        <input id="install-command" name="installCommand" value="npm install">
+        <label for="start-command">Start command</label>
+        <input id="start-command" name="startCommand" value="npm start" required>
+        <p class="form-warning">This creates a local configuration preview only. No code is cloned and no bot is started yet. Do not enter passwords or API keys here.</p>
+        <div class="modal-actions"><button class="quiet-button" id="cancel-modal" type="button">Cancel</button><button class="primary-button" type="submit">Review configuration</button></div>
+      </form>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
