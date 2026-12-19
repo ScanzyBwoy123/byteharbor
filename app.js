@@ -18,6 +18,7 @@ const consoleBody = document.getElementById("console-body");
 const servicePicker = document.getElementById("log-service");
 const sourcePicker = document.getElementById("log-source");
 const searchInput = document.getElementById("log-search");
+const rangePicker = document.getElementById("log-range");
 
 function formatAge(timestamp) {
   if (!timestamp) return null;
@@ -168,7 +169,7 @@ async function loadLogs(silent=false) {
     serviceId:target.serviceId,
     logSource:sourcePicker.value,
     lineLimit:"150",
-    duration:"1800"
+    duration:rangePicker.value || "1800"
   });
   const term = searchInput.value.trim();
   if (term) params.set("search",term);
@@ -275,6 +276,7 @@ document.getElementById("clear-logs").addEventListener("click",() => {
 document.getElementById("copy-logs").addEventListener("click",copyLogs);
 servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); loadMetrics(); });
 sourcePicker.addEventListener("change",() => loadLogs());
+rangePicker.addEventListener("change",() => loadLogs());
 searchInput.addEventListener("keydown",event => {
   if (event.key === "Enter") loadLogs();
 });
