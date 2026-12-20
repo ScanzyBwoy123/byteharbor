@@ -477,6 +477,9 @@ loadResources();
   const startButton = document.getElementById("nexabot-start");
   const refreshButton = document.getElementById("nexabot-refresh");
   const clearButton = document.getElementById("nexabot-clear-token");
+  const repairButton = document.getElementById("nexabot-repair");
+  const qrPanel = document.getElementById("nexabot-qr-panel");
+  const qrContainer = document.getElementById("nexabot-qr");
   const statusNode = document.getElementById("nexabot-session-status");
   const resultNode = document.getElementById("nexabot-session-result");
 
@@ -485,7 +488,23 @@ loadResources();
   }
   function setStatus(value) { statusNode.textContent = value; }
   function show(message) { resultNode.textContent = message; }
-  function updateControls() { startButton.disabled = !token(); }
+  function updateControls() {
+    startButton.disabled = !token();
+    repairButton.disabled = !token();
+  }
+  function renderPairingQr(value) {
+    qrContainer.replaceChildren();
+    if (!value) {
+      qrPanel.hidden = true;
+      return;
+    }
+    qrPanel.hidden = false;
+    if (typeof QRCode !== "function") {
+      qrContainer.textContent = "QR renderer unavailable. Refresh this page and try again.";
+      return;
+    }
+    new QRCode(qrContainer, { text: value, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  }
 
   async function request(path, options = {}) {
     const response = await fetch(NEXABOT + path, {
@@ -517,8 +536,9 @@ loadResources();
       });
       const session = data.session || {};
       setStatus(session.status || "Unknown");
+      renderPairingQr(session.pairingQr || "");
       show("Account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown") +
-        "\nPairing flow: not used here. Existing saved WhatsApp credentials are loaded by the session service.");
+        (session.pairingQr ? "\nA one-time pairing QR is ready. Scan it with WhatsApp on the test phone." : ""));
     } catch (error) {
       setStatus("Check failed");
       show(error.message);
@@ -590,11 +610,55 @@ loadResources();
     }
   });
 
+  repairButton.addEventListener("click", async () => {
+    const accessToken = token();
+    if (!accessToken) return;
+    if (!window.confirm("Restore WhatsApp pairing for +233 59 765 0556 only? NexaBot will first make and verify a private backup of this test account's existing credentials, then replace only its active credential folder. The old account will not be touched.")) return;
+    repairButton.disabled = true;
+    repairButton.textContent = "Preparing…";
+    setStatus("Preparing pairing");
+    renderPairingQr("");
+    show("Backing up the new test account credentials and requesting a fresh one-time QR…");
+    try {
+      await request("/session/re-pair", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + accessToken },
+        body: JSON.stringify({ accountId: ACCOUNT_ID })
+      });
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        const statusData = await request("/session/status?accountId=" + encodeURIComponent(ACCOUNT_ID), {
+          headers: { "Authorization": "Bearer " + accessToken }
+        });
+        const session = statusData.session || {};
+        setStatus(session.status || "Unknown");
+        if (session.pairingQr) {
+          renderPairingQr(session.pairingQr);
+          show("Fresh QR ready for +233 59 765 0556. On that phone, open WhatsApp → Linked devices → Link a device, then scan the QR shown here.");
+          return;
+        }
+        if (session.status === "connected") {
+          renderPairingQr("");
+          show("The test account connected successfully.");
+          return;
+        }
+      }
+      show("Pairing session started, but no QR has arrived yet. Tap Check status in a moment.");
+    } catch (error) {
+      setStatus("Pairing failed");
+      show("Could not restore pairing: " + error.message);
+    } finally {
+      repairButton.disabled = !token();
+      repairButton.textContent = "Restore WhatsApp pairing";
+    }
+  });
+
   refreshButton.addEventListener("click", checkStatus);
   clearButton.addEventListener("click", () => {
     if (!window.confirm("Forget the saved access token in this browser? This will not stop NexaBot or delete WhatsApp credentials.")) return;
     try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
     setStatus("Access not loaded");
+    renderPairingQr("");
     show("This browser has forgotten the test-account access token. The WhatsApp session and saved credentials were not changed.");
     updateControls();
   });
