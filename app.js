@@ -462,3 +462,143 @@ loadResources();
     finally { button.disabled = false; commandInput.focus(); }
   });
 })();
+
+
+
+// NexaBot test-account connection controls. The legacy account is never targeted.
+(function initNexaBotManager() {
+  const root = document.getElementById("nexabot-manager");
+  if (!root) return;
+  const NEXABOT = "https://p01--nexabot--6tbybh762pv4.code.run";
+  const ACCOUNT_ID = "36af0ab3-8015-447d-9025-afd2876292e8";
+  const TOKEN_KEY = "byteharbor.nexabot.test-account-token";
+  const adminInput = document.getElementById("nexabot-admin-secret");
+  const issueButton = document.getElementById("nexabot-issue-token");
+  const startButton = document.getElementById("nexabot-start");
+  const refreshButton = document.getElementById("nexabot-refresh");
+  const clearButton = document.getElementById("nexabot-clear-token");
+  const statusNode = document.getElementById("nexabot-session-status");
+  const resultNode = document.getElementById("nexabot-session-result");
+
+  function token() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+  }
+  function setStatus(value) { statusNode.textContent = value; }
+  function show(message) { resultNode.textContent = message; }
+  function updateControls() { startButton.disabled = !token(); }
+
+  async function request(path, options = {}) {
+    const response = await fetch(NEXABOT + path, {
+      ...options,
+      headers: {
+        "Accept": "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.headers || {})
+      },
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "NexaBot request failed (" + response.status + ").");
+    return data;
+  }
+
+  async function checkStatus() {
+    const accessToken = token();
+    if (!accessToken) {
+      setStatus("Access not loaded");
+      show("Recover access with the admin secret first.");
+      updateControls();
+      return;
+    }
+    refreshButton.disabled = true;
+    try {
+      const data = await request("/session/status?accountId=" + encodeURIComponent(ACCOUNT_ID), {
+        headers: { "Authorization": "Bearer " + accessToken }
+      });
+      const session = data.session || {};
+      setStatus(session.status || "Unknown");
+      show("Account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown") +
+        "\nPairing flow: not used here. Existing saved WhatsApp credentials are loaded by the session service.");
+    } catch (error) {
+      setStatus("Check failed");
+      show(error.message);
+    } finally {
+      refreshButton.disabled = false;
+      updateControls();
+    }
+  }
+
+  issueButton.addEventListener("click", async () => {
+    const secret = adminInput.value.trim();
+    if (!secret) { notify("Enter the admin secret first."); return; }
+    if (!window.confirm("Recover access for the NEW test account only? Any previous access token for that test account will stop working. The old account will not be changed.")) return;
+    issueButton.disabled = true;
+    issueButton.textContent = "Recovering…";
+    show("Requesting a new access token for the designated test account…");
+    try {
+      const data = await request("/admin/accounts/new-test-token", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + secret }
+      });
+      if (!data.success || data.account?.id !== ACCOUNT_ID || !/^[a-f0-9]{64}$/i.test(data.accessToken || "")) {
+        throw new Error("The server did not return valid test-account access.");
+      }
+      sessionStorage.setItem(TOKEN_KEY, data.accessToken);
+      adminInput.value = "";
+      setStatus("Access ready");
+      show("Access recovered for +233 59 765 0556. The token is stored in this browser tab's session storage and is not displayed.");
+      updateControls();
+      notify("Test account access recovered.");
+    } catch (error) {
+      show("Access recovery failed: " + error.message);
+    } finally {
+      issueButton.disabled = false;
+      issueButton.textContent = "Recover access";
+    }
+  });
+
+  startButton.addEventListener("click", async () => {
+    const accessToken = token();
+    if (!accessToken) return;
+    startButton.disabled = true;
+    startButton.textContent = "Starting…";
+    setStatus("Starting");
+    show("Starting the NexaBot session for the new test account. Existing saved credentials will be reused; no reset is requested.");
+    try {
+      const data = await request("/session/start", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + accessToken },
+        body: JSON.stringify({ accountId: ACCOUNT_ID })
+      });
+      setStatus(data.session?.status || "Starting");
+      for (let attempt = 0; attempt < 10; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        const statusData = await request("/session/status?accountId=" + encodeURIComponent(ACCOUNT_ID), {
+          headers: { "Authorization": "Bearer " + accessToken }
+        });
+        const session = statusData.session || {};
+        setStatus(session.status || "Unknown");
+        if (["connected", "authenticated", "auth_failed", "disconnected"].includes(session.status)) break;
+      }
+      await checkStatus();
+    } catch (error) {
+      setStatus("Start failed");
+      show("Could not start NexaBot: " + error.message);
+    } finally {
+      startButton.textContent = "Start / reconnect";
+      updateControls();
+    }
+  });
+
+  refreshButton.addEventListener("click", checkStatus);
+  clearButton.addEventListener("click", () => {
+    if (!window.confirm("Forget the saved access token in this browser? This will not stop NexaBot or delete WhatsApp credentials.")) return;
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+    setStatus("Access not loaded");
+    show("This browser has forgotten the test-account access token. The WhatsApp session and saved credentials were not changed.");
+    updateControls();
+  });
+
+  updateControls();
+  if (token()) checkStatus();
+})();
