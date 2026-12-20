@@ -81,9 +81,11 @@ This is not an unrestricted server shell.</pre>
             <div class="nexabot-session-actions">
               <button id="nexabot-refresh" type="button" class="quiet-button">Check status</button>
               <button id="nexabot-start" type="button" class="primary-button" disabled>Start / reconnect</button>
+              <button id="nexabot-repair" type="button" class="quiet-button" disabled>Restore WhatsApp pairing</button>
               <button id="nexabot-clear-token" type="button" class="quiet-button">Forget this browser</button>
             </div>
           </div>
+          <div id="nexabot-qr-panel" hidden><strong>Scan with WhatsApp → Linked devices → Link a device</strong><div id="nexabot-qr" aria-label="One-time WhatsApp pairing QR code"></div><small>This QR code is shown only in this browser and expires when WhatsApp replaces it.</small></div>
           <pre id="nexabot-session-result" aria-live="polite">Recover access once, then start the test account session. The access token is kept in this browser tab's session storage and is never printed here.</pre>
         </div>
       </section>
@@ -119,6 +121,7 @@ This is not an unrestricted server shell.</pre>
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=nexabot-manager-1"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
+  <script src="app.js?v=nexabot-manager-2"></script>
 </body>
 </html>
