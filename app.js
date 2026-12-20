@@ -1,4 +1,13 @@
 const API = "https://dangote-host-api.ddangote701.workers.dev";
+async function developerFetch(url, options = {}) {
+  const token = await window.byteharborGetDeveloperAccessToken?.();
+  if (!token) throw new Error("Developer sign-in required. Sign in through the developer access panel.");
+  return fetch(url, {
+    ...options,
+    headers: { ...(options.headers || {}), "Authorization": "Bearer " + token },
+    cache: "no-store"
+  });
+}
 const toast = document.getElementById("toast");
 let toastTimer;
 let currentLogsText = "";
@@ -73,7 +82,7 @@ async function loadSelectedServiceDetails() {
   uptimeNote.textContent = "Checking Northflank";
   try {
     const params = new URLSearchParams(target);
-    const response = await fetch(API + "/api/northflank/service?" + params.toString(), {cache:"no-store"});
+    const response = await developerFetch(API + "/api/northflank/service?" + params.toString());
     const data = await response.json();
     if (!response.ok || !data.connected || !data.service) throw new Error(data.error || "Service details unavailable.");
     const service = data.service;
@@ -126,7 +135,7 @@ async function loadMetrics(silent=false) {
   if (!silent) setCard(0,"Loading…");
   try {
     const params=new URLSearchParams(target);
-    const response=await fetch(API+"/api/northflank/metrics?"+params.toString(),{cache:"no-store"});
+    const response=await developerFetch(API+"/api/northflank/metrics?"+params.toString());
     const data=await response.json();
     if (!response.ok || !data.connected) throw new Error(data.error||"Metrics unavailable.");
     const metrics=data.metrics||{};
@@ -174,7 +183,7 @@ async function loadLogs(silent=false) {
   const term = searchInput.value.trim();
   if (term) params.set("search",term);
   try {
-    const response = await fetch(API + "/api/northflank/logs?" + params.toString(), {cache:"no-store"});
+    const response = await developerFetch(API + "/api/northflank/logs?" + params.toString());
     const data = await response.json();
     if (!response.ok || !data.connected) throw new Error(data.error || "Log request failed.");
     const lines = (data.logs||[]).slice().reverse().map(entry => {
@@ -216,7 +225,7 @@ async function loadResources() {
   refresh.disabled = true;
   refresh.textContent = "Refreshing…";
   try {
-    const response = await fetch(API + "/api/northflank/resources", {cache:"no-store"});
+    const response = await developerFetch(API + "/api/northflank/resources");
     const data = await response.json();
     if (!response.ok || !data.connected) throw new Error(data.error || "Northflank connection failed.");
     deploymentsSection.querySelectorAll(".live-service-card").forEach(card => card.remove());
@@ -291,7 +300,7 @@ async function runStorageDiagnostic() {
   try {
     const response = await fetch(API + "/api/northflank/storage-diagnostic", {
       method: "POST",
-      headers: { "Authorization": "Bearer " + secret, "Content-Type": "application/json" },
+      headers: { "X-ByteHarbor-Admin-Secret": secret, "Content-Type": "application/json" },
       body: "{}",
       cache: "no-store"
     });
@@ -419,7 +428,7 @@ loadResources();
       if (!secret) { print("Enter the admin secret above before running " + command + "."); return; }
       try {
         const response = await fetch(API + "/api/northflank/storage-diagnostic", {
-          method:"POST", headers:{"Authorization":"Bearer " + secret,"Content-Type":"application/json"},
+          method:"POST", headers:{"X-ByteHarbor-Admin-Secret":secret,"Content-Type":"application/json"},
           body:"{}", cache:"no-store"
         });
         const data = await response.json();
