@@ -44,19 +44,26 @@
 
   async function loadInbox(){
     const target=$("bh-admin-inbox");target.textContent="Loading inbox…";
-    const {data,error}=await db.from("byteharbor_customer_messages").select("*").order("created_at",{ascending:false}).limit(100);
-    if(error){target.textContent="Could not load messages. Check developer access.";return;}
-    if(!data.length){target.textContent="No customer messages yet.";return;}
-    target.innerHTML=data.map(item=>'<article class="bh-inbox-item" data-id="'+escapeHtml(item.id)+'"><div class="bh-inbox-top"><strong>'+escapeHtml(item.subject)+'</strong><span>'+escapeHtml(item.status)+'</span></div><small>'+escapeHtml(item.customer_name)+' · '+escapeHtml(item.customer_email)+' · '+escapeHtml(dateLabel(item.created_at))+'</small><p>'+escapeHtml(item.message)+'</p><label>Reply to customer</label><textarea class="bh-reply-text" rows="3" maxlength="5000">'+escapeHtml(item.admin_reply||"")+'</textarea><div class="bh-reply-actions"><select class="bh-reply-status"><option value="new" '+(item.status==="new"?"selected":"")+'>New</option><option value="in_progress" '+(item.status==="in_progress"?"selected":"")+'>In progress</option><option value="replied" '+(item.status==="replied"?"selected":"")+'>Replied</option><option value="closed" '+(item.status==="closed"?"selected":"")+'>Closed</option></select><button type="button" class="quiet-button bh-save-reply">Save reply</button></div><small class="bh-reply-feedback" aria-live="polite"></small></article>').join("");
+    const [legacy,support]=await Promise.all([
+      db.from("byteharbor_customer_messages").select("*").order("created_at",{ascending:false}).limit(100),
+      db.from("byteharbor_customer_support").select("*").order("created_at",{ascending:false}).limit(100)
+    ]);
+    if(legacy.error && support.error){target.textContent="Could not load messages. Check developer access.";return;}
+    const items=[
+      ...(legacy.data||[]).map(item=>({...item,_table:"byteharbor_customer_messages"})),
+      ...(support.data||[]).map(item=>({...item,customer_name:"Signed-in customer",customer_email:"Account owner",_table:"byteharbor_customer_support"}))
+    ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+    if(!items.length){target.textContent="No customer messages yet.";return;}
+    target.innerHTML=items.map(item=>'<article class="bh-inbox-item" data-id="'+escapeHtml(item.id)+'" data-table="'+item._table+'"><div class="bh-inbox-top"><strong>'+escapeHtml(item.subject)+'</strong><span>'+escapeHtml(item.status)+'</span></div><small>'+escapeHtml(item.customer_name)+' · '+escapeHtml(item.customer_email)+' · '+escapeHtml(dateLabel(item.created_at))+'</small><p>'+escapeHtml(item.message)+'</p><label>Reply to customer</label><textarea class="bh-reply-text" rows="3" maxlength="5000">'+escapeHtml(item.admin_reply||"")+'</textarea><div class="bh-reply-actions"><select class="bh-reply-status"><option value="new" '+(item.status==="new"?"selected":"")+'>New</option><option value="in_progress" '+(item.status==="in_progress"?"selected":"")+'>In progress</option><option value="replied" '+(item.status==="replied"?"selected":"")+'>Replied</option><option value="closed" '+(item.status==="closed"?"selected":"")+'>Closed</option></select><button type="button" class="quiet-button bh-save-reply">Save reply</button></div><small class="bh-reply-feedback" aria-live="polite"></small></article>').join("");
     target.querySelectorAll(".bh-save-reply").forEach(button=>button.addEventListener("click",async()=>{
       const card=button.closest(".bh-inbox-item");const reply=card.querySelector(".bh-reply-text").value.trim();const status=card.querySelector(".bh-reply-status").value;
       button.disabled=true;card.querySelector(".bh-reply-feedback").textContent="Saving…";
-      const updates={admin_reply:reply,status,updated_at:new Date().toISOString(),replied_at:reply?new Date().toISOString():null};
-      const {error}=await db.from("byteharbor_customer_messages").update(updates).eq("id",card.dataset.id);
-      button.disabled=false;card.querySelector(".bh-reply-feedback").textContent=error?"Save failed. Check access.":"Saved.";
+      const now=new Date().toISOString();
+      const updates={admin_reply:reply,status,updated_at:now,replied_at:reply?now:null};
+      const {error}=await db.from(card.dataset.table).update(updates).eq("id",card.dataset.id);
+      button.disabled=false;card.querySelector(".bh-reply-feedback").textContent=error?"Save failed. Check developer access.":"Saved.";
     }));
   }
-
   async function loadAdminAnnouncements(){
     const target=$("bh-admin-announcements");
     const {data,error}=await db.from("byteharbor_announcements").select("*").order("created_at",{ascending:false}).limit(50);
