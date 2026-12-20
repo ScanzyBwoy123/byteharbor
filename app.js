@@ -381,3 +381,71 @@ deploymentForm.addEventListener("submit",event => {
 });
 
 loadResources();
+
+
+// ByteHarbor safe terminal: fixed commands only; never executes arbitrary shell input.
+(function initSafeTerminal() {
+  const form = document.getElementById("terminal-form");
+  if (!form) return;
+  const commandInput = document.getElementById("terminal-command");
+  const secretInput = document.getElementById("terminal-secret");
+  const output = document.getElementById("terminal-output");
+  function print(value) {
+    output.textContent += "\n" + value;
+    output.scrollTop = output.scrollHeight;
+  }
+  async function run(commandLine) {
+    const parts = commandLine.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const command = parts[0] || "";
+    if (!command) return;
+    print("bh $ " + commandLine);
+    if (command === "help") {
+      print("Available commands:\n  help       Show this help\n  health     Check NexaBot service health\n  storage    Read-only /data and account-folder diagnostic (admin secret required)\n  logs       Refresh the Northflank runtime logs\n  clear      Clear this terminal\n\nNo arbitrary shell commands, file edits, or account/session resets are allowed.");
+      return;
+    }
+    if (command === "clear") { output.textContent = "ByteHarbor Console v1.0\nTerminal cleared."; return; }
+    if (parts.length !== 1) { print("This command does not accept extra arguments. Type help."); return; }
+    if (command === "health") {
+      try {
+        const response = await fetch(API + "/health", {cache:"no-store"});
+        const data = await response.json();
+        if (!response.ok) throw new Error("Health request failed (" + response.status + ").");
+        print("NexaBot: " + (data.status || "unknown") + " · " + (data.service || "service"));
+      } catch (error) { print("Health check failed: " + error.message); }
+      return;
+    }
+    if (command === "storage") {
+      const secret = secretInput.value.trim();
+      if (!secret) { print("Enter the admin secret above before running storage."); return; }
+      try {
+        const response = await fetch(API + "/api/northflank/storage-diagnostic", {
+          method:"POST", headers:{"Authorization":"Bearer " + secret,"Content-Type":"application/json"},
+          body:"{}", cache:"no-store"
+        });
+        const data = await response.json();
+        if (!response.ok || !data.connected || !data.diagnostic) throw new Error(data.error || "Diagnostic failed.");
+        const d = data.diagnostic;
+        const lines = ["/data exists: " + (d.dataExists ? "Yes" : "No"), "/data writable: " + (d.dataWritable ? "Yes" : "No")];
+        for (const a of d.accounts || []) lines.push((a.label === "old" ? "Old account" : "New account") + " — folder: " + (a.accountDirectoryExists ? "Yes" : "No") + "; Baileys: " + (a.baileysDirectoryExists ? "Yes" : "No") + "; credentials file: " + (a.hasCredentialFile ? "Yes" : "No") + "; files: " + Number(a.authFileCount || 0));
+        print(lines.join("\n"));
+      } catch (error) { print("Storage diagnostic failed: " + error.message); }
+      return;
+    }
+    if (command === "logs") {
+      print("Refreshing Northflank runtime logs…");
+      await loadLogs(true);
+      print(currentLogsText || "No runtime logs were returned. Check the Server console log panel for details.");
+      return;
+    }
+    print("Unknown command: " + command + ". Type help.");
+  }
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const value = commandInput.value;
+    commandInput.value = "";
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try { await run(value); }
+    finally { button.disabled = false; commandInput.focus(); }
+  });
+})();
