@@ -274,6 +274,57 @@ document.getElementById("clear-logs").addEventListener("click",() => {
   showConsole("Visible log output cleared. This does not delete logs from Northflank.");
 });
 document.getElementById("copy-logs").addEventListener("click",copyLogs);
+document.getElementById("storage-check").addEventListener("click",runStorageDiagnostic);
+
+async function runStorageDiagnostic() {
+  const input = document.getElementById("storage-secret");
+  const button = document.getElementById("storage-check");
+  const output = document.getElementById("storage-result");
+  const secret = input.value.trim();
+  if (!secret) {
+    notify("Enter the storage diagnostic secret.");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Checking…";
+  output.textContent = "Checking persistent storage…";
+  try {
+    const response = await fetch(API + "/api/northflank/storage-diagnostic", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + secret, "Content-Type": "application/json" },
+      body: "{}",
+      cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok || !data.connected || !data.diagnostic) {
+      throw new Error(data.error || "Storage diagnostic failed.");
+    }
+    const diagnostic = data.diagnostic;
+    const lines = [
+      "/data exists: " + (diagnostic.dataExists ? "Yes" : "No"),
+      "/data writable: " + (diagnostic.dataWritable ? "Yes" : "No")
+    ];
+    for (const account of diagnostic.accounts || []) {
+      lines.push(
+        (account.label === "old" ? "Old account" : "New account") +
+        " — folder: " + (account.accountDirectoryExists ? "Yes" : "No") +
+        "; Baileys folder: " + (account.baileysDirectoryExists ? "Yes" : "No") +
+        "; credential file: " + (account.hasCredentialFile ? "Yes" : "No") +
+        "; auth files: " + Number(account.authFileCount || 0)
+      );
+    }
+    output.textContent = lines.join("\n");
+    notify("Storage diagnostic completed.");
+  } catch (error) {
+    output.textContent = "Diagnostic unavailable: " + error.message;
+    notify("Storage diagnostic failed.");
+  } finally {
+    input.value = "";
+    button.disabled = false;
+    button.textContent = "Run check";
+  }
+}
+
 servicePicker.addEventListener("change",() => { loadSelectedServiceDetails(); loadLogs(); loadMetrics(); });
 sourcePicker.addEventListener("change",() => loadLogs());
 rangePicker.addEventListener("change",() => loadLogs());
