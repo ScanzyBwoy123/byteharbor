@@ -52,3 +52,16 @@
 .terminal-input-row button{height:37px;border:0;border-radius:7px;background:#5bceb0;color:#071a18;padding:0 15px;font-size:11px;font-weight:700}
 .terminal-input-row button:disabled{opacity:.6}
 @media(max-width:520px){.terminal-panel{padding:11px}.terminal-input-row{gap:6px}.terminal-input-row button{padding:0 12px}}
+
+
+/* NexaBot account controls */
+.nexabot-manager{margin-top:22px;padding:20px;border:1px solid var(--border,#263449);border-radius:16px;background:var(--panel,#111c2c)}
+.nexabot-note{color:var(--muted,#9aa9bc);font-size:13px;margin:8px 0 16px}
+.nexabot-controls{display:flex;gap:10px;flex-wrap:wrap}
+.nexabot-controls input{flex:1;min-width:190px}
+.nexabot-session{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;padding:16px;border:1px solid var(--border,#263449);border-radius:12px}
+.nexabot-session>div{display:flex;flex-direction:column;gap:5px}
+.nexabot-label{font-size:11px;color:var(--muted,#9aa9bc);text-transform:uppercase;letter-spacing:.06em}
+.nexabot-session-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;flex-direction:row!important}
+.nexabot-manager pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;color:#b8c9dd;padding:13px;border-radius:10px;font-size:12px;line-height:1.55;margin-top:12px}
+@media(max-width:640px){.nexabot-manager{padding:14px}.nexabot-session{grid-template-columns:1fr}.nexabot-session-actions{grid-column:auto}.nexabot-session-actions button{flex:1}}
