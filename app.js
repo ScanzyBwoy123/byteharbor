@@ -300,7 +300,7 @@ async function runStorageDiagnostic() {
   try {
     const response = await fetch(API + "/api/northflank/storage-diagnostic", {
       method: "POST",
-      headers: { "X-ByteHarbor-Admin-Secret": secret, "Content-Type": "application/json" },
+      headers: { "Authorization": "Bearer " + secret, "Content-Type": "application/json" },
       body: "{}",
       cache: "no-store"
     });
@@ -428,7 +428,7 @@ loadResources();
       if (!secret) { print("Enter the admin secret above before running " + command + "."); return; }
       try {
         const response = await fetch(API + "/api/northflank/storage-diagnostic", {
-          method:"POST", headers:{"X-ByteHarbor-Admin-Secret":secret,"Content-Type":"application/json"},
+          method:"POST", headers:{"Authorization":"Bearer " + secret,"Content-Type":"application/json"},
           body:"{}", cache:"no-store"
         });
         const data = await response.json();
