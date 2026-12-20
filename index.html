@@ -56,6 +56,18 @@
           <div class="storage-controls"><input id="storage-secret" type="password" autocomplete="off" placeholder="Admin diagnostic secret" aria-label="Admin diagnostic secret"><button id="storage-check" type="button">Run check</button></div>
           <pre id="storage-result" aria-live="polite">Enter the admin secret to run the read-only check.</pre>
         </div>
+        <div class="terminal-panel" id="terminal">
+          <div class="terminal-title"><div><strong>ByteHarbor Terminal</strong><small>Secure command console · approved commands only</small></div><span class="terminal-state">READY</span></div>
+          <pre class="terminal-output" id="terminal-output" aria-live="polite">ByteHarbor Console v1.0
+Type help to see available commands.
+This is not an unrestricted server shell.</pre>
+          <div class="terminal-auth"><input id="terminal-secret" type="password" autocomplete="off" placeholder="Admin secret for protected commands" aria-label="Admin secret for protected commands"></div>
+          <form class="terminal-input-row" id="terminal-form">
+            <label for="terminal-command">bh $</label>
+            <input id="terminal-command" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type help…" aria-label="Terminal command">
+            <button type="submit">Run</button>
+          </form>
+        </div>
       </section>
 
       <section class="section" id="deployments">
