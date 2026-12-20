@@ -68,6 +68,24 @@ This is not an unrestricted server shell.</pre>
             <button type="submit">Run</button>
           </form>
         </div>
+        <div class="nexabot-manager" id="nexabot-manager">
+          <div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>WhatsApp connection</h2></div><span class="runtime-tag">TEST ACCOUNT ONLY</span></div>
+          <p class="nexabot-note">Manage the new test account from ByteHarbor. This does not change the old WhatsApp account.</p>
+          <div class="nexabot-controls">
+            <input id="nexabot-admin-secret" type="password" autocomplete="off" placeholder="Admin secret" aria-label="Admin secret for test account token recovery">
+            <button id="nexabot-issue-token" type="button">Recover access</button>
+          </div>
+          <div class="nexabot-session">
+            <div><span class="nexabot-label">New test number</span><strong>+233 59 765 0556</strong></div>
+            <div><span class="nexabot-label">Session status</span><strong id="nexabot-session-status">Access not loaded</strong></div>
+            <div class="nexabot-session-actions">
+              <button id="nexabot-refresh" type="button" class="quiet-button">Check status</button>
+              <button id="nexabot-start" type="button" class="primary-button" disabled>Start / reconnect</button>
+              <button id="nexabot-clear-token" type="button" class="quiet-button">Forget this browser</button>
+            </div>
+          </div>
+          <pre id="nexabot-session-result" aria-live="polite">Recover access once, then start the test account session. The access token is kept in this browser tab's session storage and is never printed here.</pre>
+        </div>
       </section>
 
       <section class="section" id="deployments">
