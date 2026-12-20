@@ -34,3 +34,21 @@
 .storage-controls button:disabled{opacity:.6;cursor:wait}
 .storage-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c7d9;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;margin:12px 0 0}
 @media(max-width:520px){.storage-controls{flex-direction:column}.storage-controls button{height:36px}}
+
+
+/* ByteHarbor safe command terminal */
+.terminal-panel{margin:14px 2px 0;padding:14px;border:1px solid #30415a;border-radius:11px;background:#0a111d}
+.terminal-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.terminal-title strong,.terminal-title small{display:block}
+.terminal-title strong{font-size:12px;color:#e2edf9}
+.terminal-title small{font-size:10px;color:#91a0b5;margin-top:4px}
+.terminal-state{font-size:9px;letter-spacing:.7px;color:#68d9b8;border:1px solid #326b5c;border-radius:20px;padding:5px 8px}
+.terminal-output{min-height:135px;max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#070d16;border:1px solid #1e3046;border-radius:8px;padding:12px;color:#b8d7c9;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace}
+.terminal-auth{margin-top:9px}
+.terminal-auth input,.terminal-input-row input{min-width:0;width:100%;height:37px;border:1px solid #30415a;border-radius:7px;background:#101b2a;color:#e5edf7;padding:8px 10px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace}
+.terminal-input-row{display:flex;align-items:center;gap:9px;margin-top:9px}
+.terminal-input-row label{color:#62d6b5;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap}
+.terminal-input-row input{flex:1}
+.terminal-input-row button{height:37px;border:0;border-radius:7px;background:#5bceb0;color:#071a18;padding:0 15px;font-size:11px;font-weight:700}
+.terminal-input-row button:disabled{opacity:.6}
+@media(max-width:520px){.terminal-panel{padding:11px}.terminal-input-row{gap:6px}.terminal-input-row button{padding:0 12px}}
