@@ -22,3 +22,15 @@
 .log-controls input{width:112px}
 .console-body{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:340px;min-height:110px;line-height:1.65}
 @media(max-width:700px){.console-heading{align-items:flex-start;flex-direction:column;gap:10px}.log-controls{width:100%;gap:5px}.log-controls select{flex:1;max-width:none}.log-controls input{flex:1;width:90px}.log-controls button{padding:3px 5px}}
+
+/* Protected storage diagnostic */
+.storage-diagnostic{margin:12px 2px 0;padding:14px;border:1px solid #30415a;border-radius:10px;background:#111d2d}
+.storage-diagnostic strong,.storage-diagnostic small{display:block}
+.storage-diagnostic strong{font-size:12px;color:#dce7f5}
+.storage-diagnostic small{font-size:10px;line-height:1.5;color:#91a0b5;margin-top:5px}
+.storage-controls{display:flex;gap:8px;margin-top:12px}
+.storage-controls input{flex:1;min-width:0;height:36px;border:1px solid #30415a;border-radius:7px;background:#0a111d;color:#e5edf7;padding:8px 10px;font:inherit;font-size:11px}
+.storage-controls button{border:0;border-radius:7px;background:#5bceb0;color:#071a18;padding:0 13px;font-size:11px;font-weight:700;cursor:pointer}
+.storage-controls button:disabled{opacity:.6;cursor:wait}
+.storage-diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b8c7d9;font:11px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;margin:12px 0 0}
+@media(max-width:520px){.storage-controls{flex-direction:column}.storage-controls button{height:36px}}
