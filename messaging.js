@@ -15,12 +15,15 @@
 
   async function loadPublicAnnouncements() {
     const target=$("bh-public-announcements");
+    if(!target)return;
     const {data,error}=await db.from("byteharbor_announcements").select("id,title,body,category,created_at").eq("published",true).order("created_at",{ascending:false}).limit(30);
     if(error){target.textContent="Updates are temporarily unavailable.";return;}
     target.innerHTML=data.length?data.map(item=>'<article class="bh-announcement"><span class="bh-category">'+escapeHtml(item.category)+'</span><strong>'+escapeHtml(item.title)+'</strong><p>'+escapeHtml(item.body)+'</p><small>'+escapeHtml(dateLabel(item.created_at))+'</small></article>').join(""):'<p class="bh-muted">No announcements have been published yet.</p>';
   }
 
-  $("bh-customer-form").addEventListener("submit",async event=>{
+  const customerForm=$("bh-customer-form");
+  if(customerForm){
+  customerForm.addEventListener("submit",async event=>{
     event.preventDefault();
     const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-customer-feedback","Sending…");
     const payload={customer_name:$("bh-customer-name").value.trim(),customer_email:$("bh-customer-email").value.trim(),subject:$("bh-customer-subject").value.trim(),message:$("bh-customer-message").value.trim()};
@@ -29,6 +32,7 @@
     if(error){feedback("bh-customer-feedback","Message could not be sent. Please try again.",true);return;}
     event.currentTarget.reset();feedback("bh-customer-feedback","Message sent. The ByteHarbor team has received it.");
   });
+  }
 
   async function loadInbox(){
     const target=$("bh-admin-inbox");target.textContent="Loading inbox…";
@@ -84,5 +88,5 @@
   });
   db.auth.onAuthStateChange((_event,session)=>{setAdminSession(session);});
   db.auth.getSession().then(({data})=>setAdminSession(data.session));
-  loadPublicAnnouncements();
+  if($("bh-public-announcements"))loadPublicAnnouncements();
 })();
