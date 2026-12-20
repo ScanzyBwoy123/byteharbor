@@ -110,6 +110,52 @@ This is not an unrestricted server shell.</pre>
           <iframe class="activity-frame" title="NexaBot Developer Control Centre" src="https://scanzybwoy123.github.io/NexaBot/admin.html" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
       </section>
+
+      <section class="section bh-messaging" id="developer-messaging">
+        <div class="section-heading"><div><p class="eyebrow">CUSTOMER COMMUNICATION</p><h2>Developer messaging</h2></div><span class="demo-pill">CONNECTED</span></div>
+        <div class="bh-message-grid">
+          <article class="bh-panel">
+            <p class="eyebrow">CUSTOMER INBOX</p><h3>Send us a message</h3>
+            <p class="bh-muted">Questions, support requests and feedback go directly to the ByteHarbor developer inbox.</p>
+            <form id="bh-customer-form" class="bh-form">
+              <label for="bh-customer-name">Your name</label><input id="bh-customer-name" maxlength="120" required>
+              <label for="bh-customer-email">Email address</label><input id="bh-customer-email" type="email" maxlength="254" required>
+              <label for="bh-customer-subject">Subject</label><input id="bh-customer-subject" maxlength="160" required>
+              <label for="bh-customer-message">Message</label><textarea id="bh-customer-message" rows="4" maxlength="5000" required></textarea>
+              <button class="primary-button" type="submit">Send message</button>
+              <p id="bh-customer-feedback" class="bh-feedback" aria-live="polite"></p>
+            </form>
+          </article>
+          <article class="bh-panel">
+            <p class="eyebrow">ANNOUNCEMENTS & ALERTS</p><h3>Latest updates</h3>
+            <p class="bh-muted">Service updates and announcements published by ByteHarbor.</p>
+            <div id="bh-public-announcements" class="bh-announcement-list"><p class="bh-muted">Loading updates…</p></div>
+          </article>
+        </div>
+        <article class="bh-panel bh-admin-panel">
+          <div class="bh-admin-heading"><div><p class="eyebrow">DEVELOPER ACCESS</p><h3>Manage messages and announcements</h3></div><span id="bh-auth-status" class="demo-pill">Signed out</span></div>
+          <div id="bh-login-area">
+            <p class="bh-muted">Sign in with your developer email. We’ll send a secure sign-in link.</p>
+            <form id="bh-login-form" class="bh-login-form"><input id="bh-admin-email" type="email" value="Scanzybwoy8@gmail.com" autocomplete="email" required><button class="primary-button" type="submit">Send sign-in link</button></form>
+            <p id="bh-login-feedback" class="bh-feedback" aria-live="polite"></p>
+          </div>
+          <div id="bh-admin-tools" hidden>
+            <div class="bh-admin-actions"><button type="button" class="quiet-button" id="bh-refresh-admin">Refresh inbox</button><button type="button" class="quiet-button" id="bh-sign-out">Sign out</button></div>
+            <div class="bh-admin-columns">
+              <div><h4>Customer messages</h4><div id="bh-admin-inbox" class="bh-admin-list">Loading inbox…</div></div>
+              <div><h4>Publish an announcement</h4>
+                <form id="bh-announcement-form" class="bh-form">
+                  <label for="bh-announcement-title">Title</label><input id="bh-announcement-title" maxlength="160" required>
+                  <label for="bh-announcement-category">Category</label><select id="bh-announcement-category"><option value="announcement">Announcement</option><option value="service">Service update</option><option value="payment">Payment</option><option value="bot">Bot alert</option><option value="usage">Usage alert</option></select>
+                  <label for="bh-announcement-body">Message</label><textarea id="bh-announcement-body" rows="4" maxlength="5000" required></textarea>
+                  <button class="primary-button" type="submit">Publish update</button><p id="bh-announcement-feedback" class="bh-feedback" aria-live="polite"></p>
+                </form>
+                <h4 class="bh-existing-title">Published updates</h4><div id="bh-admin-announcements" class="bh-admin-list"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
       <footer>ByteHarbor <span>•</span> Built for projects that keep moving.</footer>
     </main>
   </div>
@@ -138,6 +184,6 @@ This is not an unrestricted server shell.</pre>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
-  <script src="app.js?v=nexabot-manager-2"></script>
+  <link rel="stylesheet" href="messaging.css?v=1">\n  <script src="app.js?v=nexabot-manager-2"></script>\n  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="messaging.js?v=1"></script>
 </body>
 </html>
