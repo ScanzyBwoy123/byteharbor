@@ -400,7 +400,7 @@ loadResources();
     if (!command) return;
     print("bh $ " + commandLine);
     if (command === "help") {
-      print("Available commands:\n  help       Show this help\n  health     Check NexaBot service health\n  storage    Read-only /data and account-folder diagnostic (admin secret required)\n  logs       Refresh the Northflank runtime logs\n  clear      Clear this terminal\n\nNo arbitrary shell commands, file edits, or account/session resets are allowed.");
+      print("Available commands:\n  help          Show this help\n  health        Check NexaBot service health\n  storage       Read-only /data and account-folder diagnostic (admin secret required)\n  account-check Read-only account registry and token-hash check (admin secret required)\n  logs          Refresh the Northflank runtime logs\n  clear         Clear this terminal\n\nNo arbitrary shell commands, file edits, or account/session resets are allowed.");
       return;
     }
     if (command === "clear") { output.textContent = "ByteHarbor Console v1.0\nTerminal cleared."; return; }
@@ -414,9 +414,9 @@ loadResources();
       } catch (error) { print("Health check failed: " + error.message); }
       return;
     }
-    if (command === "storage") {
+    if (command === "storage" || command === "account-check") {
       const secret = secretInput.value.trim();
-      if (!secret) { print("Enter the admin secret above before running storage."); return; }
+      if (!secret) { print("Enter the admin secret above before running " + command + "."); return; }
       try {
         const response = await fetch(API + "/api/northflank/storage-diagnostic", {
           method:"POST", headers:{"Authorization":"Bearer " + secret,"Content-Type":"application/json"},
@@ -425,10 +425,23 @@ loadResources();
         const data = await response.json();
         if (!response.ok || !data.connected || !data.diagnostic) throw new Error(data.error || "Diagnostic failed.");
         const d = data.diagnostic;
-        const lines = ["/data exists: " + (d.dataExists ? "Yes" : "No"), "/data writable: " + (d.dataWritable ? "Yes" : "No")];
-        for (const a of d.accounts || []) lines.push((a.label === "old" ? "Old account" : "New account") + " — folder: " + (a.accountDirectoryExists ? "Yes" : "No") + "; Baileys: " + (a.baileysDirectoryExists ? "Yes" : "No") + "; credentials file: " + (a.hasCredentialFile ? "Yes" : "No") + "; files: " + Number(a.authFileCount || 0));
-        print(lines.join("\n"));
-      } catch (error) { print("Storage diagnostic failed: " + error.message); }
+        if (command === "account-check") {
+          const registry = d.accountRegistry || {};
+          print("Account registry file: " + (registry.fileExists ? "Present" : "Missing"));
+          print("Registry readable: " + (registry.readable ? "Yes" : "No"));
+          for (const a of registry.accounts || []) {
+            print((a.label === "new" ? "New test account" : "Old account") +
+              " — registered: " + (a.registered ? "Yes" : "No") +
+              "; status: " + (a.status || "Not recorded") +
+              "; token hash: " + (a.tokenHashExists ? "Present" : "Missing"));
+          }
+          if (!registry.fileExists || !registry.readable) print("Account registry could not be verified. No account data was changed.");
+        } else {
+          const lines = ["/data exists: " + (d.dataExists ? "Yes" : "No"), "/data writable: " + (d.dataWritable ? "Yes" : "No")];
+          for (const a of d.accounts || []) lines.push((a.label === "old" ? "Old account" : "New account") + " — folder: " + (a.accountDirectoryExists ? "Yes" : "No") + "; Baileys: " + (a.baileysDirectoryExists ? "Yes" : "No") + "; credentials file: " + (a.hasCredentialFile ? "Yes" : "No") + "; files: " + Number(a.authFileCount || 0));
+          print(lines.join("\n"));
+        }
+      } catch (error) { print((command === "account-check" ? "Account check" : "Storage diagnostic") + " failed: " + error.message); }
       return;
     }
     if (command === "logs") {
