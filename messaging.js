@@ -27,10 +27,17 @@
     event.preventDefault();
     const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-customer-feedback","Sending…");
     const payload={customer_name:$("bh-customer-name").value.trim(),customer_email:$("bh-customer-email").value.trim(),subject:$("bh-customer-subject").value.trim(),message:$("bh-customer-message").value.trim()};
-    const {error}=await db.from("byteharbor_customer_messages").insert(payload);
-    button.disabled=false;
-    if(error){feedback("bh-customer-feedback","Message could not be sent. Please try again.",true);return;}
-    event.currentTarget.reset();feedback("bh-customer-feedback","Message sent. The ByteHarbor team has received it.");
+    try {
+      const {error}=await db.from("byteharbor_customer_messages").insert(payload);
+      if(error) throw error;
+      event.currentTarget.reset();
+      feedback("bh-customer-feedback","Message sent. The ByteHarbor team has received it.");
+    } catch(error) {
+      console.error("ByteHarbor message submission failed:",error);
+      feedback("bh-customer-feedback","Message could not be sent: "+(error?.message||"connection problem")+". Please try again.",true);
+    } finally {
+      button.disabled=false;
+    }
   });
   }
 
@@ -70,6 +77,7 @@
     else if(session?.user){await db.auth.signOut();feedback("bh-login-feedback","This email is not authorized for ByteHarbor developer access.",true);}
   }
 
+  if($("bh-login-form")) {
   $("bh-login-form").addEventListener("submit",async event=>{
     event.preventDefault();const email=$("bh-admin-email").value.trim().toLowerCase();
     if(email!==ADMIN_EMAIL){feedback("bh-login-feedback","Use the authorized developer email.",true);return;}
@@ -88,5 +96,6 @@
   });
   db.auth.onAuthStateChange((_event,session)=>{setAdminSession(session);});
   db.auth.getSession().then(({data})=>setAdminSession(data.session));
+  }
   if($("bh-public-announcements"))loadPublicAnnouncements();
 })();
