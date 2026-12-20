@@ -25,12 +25,13 @@
   if(customerForm){
   customerForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-customer-feedback","Sending…");
+    const form=event.currentTarget;
+    const button=form.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-customer-feedback","Sending…");
     const payload={customer_name:$("bh-customer-name").value.trim(),customer_email:$("bh-customer-email").value.trim(),subject:$("bh-customer-subject").value.trim(),message:$("bh-customer-message").value.trim()};
     try {
       const {error}=await db.from("byteharbor_customer_messages").insert(payload);
       if(error) throw error;
-      event.currentTarget.reset();
+      form.reset();
       feedback("bh-customer-feedback","Message sent. The ByteHarbor team has received it.");
     } catch(error) {
       console.error("ByteHarbor message submission failed:",error);
@@ -88,11 +89,11 @@
   $("bh-refresh-admin").addEventListener("click",()=>{loadInbox();loadAdminAnnouncements();});
   $("bh-sign-out").addEventListener("click",async()=>{await db.auth.signOut();});
   $("bh-announcement-form").addEventListener("submit",async event=>{
-    event.preventDefault();const button=event.currentTarget.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-announcement-feedback","Publishing…");
+    event.preventDefault();const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');button.disabled=true;feedback("bh-announcement-feedback","Publishing…");
     const {error}=await db.from("byteharbor_announcements").insert({title:$("bh-announcement-title").value.trim(),category:$("bh-announcement-category").value,body:$("bh-announcement-body").value.trim(),published:true});
     button.disabled=false;
     if(error){feedback("bh-announcement-feedback","Could not publish. Confirm developer sign-in.",true);return;}
-    event.currentTarget.reset();feedback("bh-announcement-feedback","Announcement published.");await Promise.all([loadAdminAnnouncements(),loadPublicAnnouncements()]);
+    form.reset();feedback("bh-announcement-feedback","Announcement published.");await Promise.all([loadAdminAnnouncements(),loadPublicAnnouncements()]);
   });
   db.auth.onAuthStateChange((_event,session)=>{setAdminSession(session);});
   db.auth.getSession().then(({data})=>setAdminSession(data.session));
