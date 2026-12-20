@@ -65,3 +65,12 @@
 .nexabot-session-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;flex-direction:row!important}
 .nexabot-manager pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;color:#b8c9dd;padding:13px;border-radius:10px;font-size:12px;line-height:1.55;margin-top:12px}
 @media(max-width:640px){.nexabot-manager{padding:14px}.nexabot-session{grid-template-columns:1fr}.nexabot-session-actions{grid-column:auto}.nexabot-session-actions button{flex:1}}
+
+
+.nexabot-session-actions { display:flex; flex-wrap:wrap; gap:10px; }
+#nexabot-qr-panel { margin-top:16px; padding:16px; border:1px solid #26364b; border-radius:12px; background:#0b1422; color:#e7eef8; }
+#nexabot-qr-panel[hidden] { display:none; }
+#nexabot-qr-panel strong { display:block; margin-bottom:12px; }
+#nexabot-qr { display:flex; justify-content:center; width:fit-content; max-width:100%; margin:0 auto 12px; padding:10px; background:#fff; border-radius:8px; }
+#nexabot-qr img, #nexabot-qr canvas { display:block; max-width:100%; height:auto; }
+#nexabot-qr-panel small { display:block; color:#a9b8cc; text-align:center; }
