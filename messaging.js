@@ -3,6 +3,11 @@
   const SUPABASE_KEY = "sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99";
   const ADMIN_EMAIL = "Scanzybwoy8@gmail.com".toLowerCase();
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.byteharborGetDeveloperAccessToken = async () => {
+    const {data:{session}} = await db.auth.getSession();
+    if (!session?.access_token || session.user?.email?.toLowerCase() !== ADMIN_EMAIL) return null;
+    return session.access_token;
+  };
   const $ = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const dateLabel = value => new Date(value).toLocaleString();
