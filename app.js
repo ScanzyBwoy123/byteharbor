@@ -407,7 +407,7 @@ loadResources();
     if (parts.length !== 1) { print("This command does not accept extra arguments. Type help."); return; }
     if (command === "health") {
       try {
-        const response = await fetch(API + "/health", {cache:"no-store"});
+        const response = await fetch(API + "/api/nexabot/health", {cache:"no-store"});
         const data = await response.json();
         if (!response.ok) throw new Error("Health request failed (" + response.status + ").");
         print("NexaBot: " + (data.status || "unknown") + " · " + (data.service || "service"));
