@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>ByteHarbor · Main WhatsApp Pairing</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .pair-wrap{max-width:650px;margin:34px auto;padding:0 18px}
+    .pair-card{background:#172235;border:1px solid #2b3b52;border-radius:18px;padding:24px}
+    .pair-card h1{margin:0 0 8px;font-size:26px}
+    .pair-muted{color:#a9b7ca;line-height:1.6}
+    .pair-card label{display:block;margin:18px 0 7px;font-weight:650}
+    .pair-card input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid #40516a;background:#0d1726;color:#fff}
+    .pair-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .pair-actions button,.pair-actions a{min-height:44px}
+    #main-qr-panel{margin-top:20px;padding:18px;text-align:center;background:#fff;border-radius:14px;color:#172235}
+    #main-qr{display:grid;place-items:center;margin:12px auto}
+    #main-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1421;border:1px solid #29384d;border-radius:12px;padding:14px;color:#d8e4f4;min-height:68px;margin-top:18px}
+    .pair-warning{font-size:13px;color:#c9d6e7;margin-top:14px}
+    .pair-back{display:inline-block;margin-bottom:18px;color:#b9c9dc}
+  </style>
+</head>
+<body>
+  <main class="pair-wrap">
+    <a class="pair-back" href="index.html">← Back to ByteHarbor</a>
+    <section class="pair-card">
+      <p class="eyebrow">NEXABOT · BYTEHARBOR CONTROL</p>
+      <h1>Main WhatsApp account</h1>
+      <p class="pair-muted">Recover access for the designated main account, then start its NexaBot session and display its pairing QR here. The testing account has a separate control and is not changed by this page.</p>
+      <label for="main-admin-secret">ByteHarbor admin secret</label>
+      <input id="main-admin-secret" type="password" autocomplete="off" placeholder="Enter admin secret">
+      <div class="pair-actions">
+        <button class="primary-button" id="main-recover" type="button">Recover main-account access</button>
+      </div>
+      <div class="pair-actions">
+        <button class="primary-button" id="main-start" type="button" disabled>Start / show pairing QR</button>
+        <button class="quiet-button" id="main-check" type="button" disabled>Check status</button>
+        <button class="quiet-button" id="main-forget" type="button">Forget this browser token</button>
+      </div>
+      <div id="main-qr-panel" hidden>
+        <strong>On the main phone: WhatsApp → Linked devices → Link a device</strong>
+        <div id="main-qr" aria-label="Main WhatsApp pairing QR code"></div>
+        <small>Scan this one-time QR with the main WhatsApp account.</small>
+      </div>
+      <p class="pair-warning">This page does not reset or delete saved WhatsApp credentials. It starts the existing account session only. Do not share the admin secret or pairing QR.</p>
+      <pre id="main-result" role="status" aria-live="polite">Recover access to enable the main account controls.</pre>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    (() => {
+      const API = "https://p01--nexabot--6tbybh762pv4.code.run";
+      const TOKEN_KEY = "byteharbor.nexabot.main-account-token";
+      const $ = id => document.getElementById(id);
+      let accountId = "";
+      const token = () => { try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } };
+      function show(message) { $("main-result").textContent = message; }
+      function setReady(ready) { $("main-start").disabled = !ready; $("main-check").disabled = !ready; }
+      function renderQr(value) {
+        $("main-qr").replaceChildren();
+        $("main-qr-panel").hidden = !value;
+        if (!value) return;
+        if (typeof QRCode !== "function") { $("main-qr").textContent = "QR renderer unavailable. Refresh and try again."; return; }
+        new QRCode($("main-qr"), {text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+      }
+      async function request(path, options = {}) {
+        const response = await fetch(API + path, {
+          ...options,
+          headers: {"Accept":"application/json", ...(options.body ? {"Content-Type":"application/json"} : {}), ...(options.headers || {})},
+          cache:"no-store"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "NexaBot request failed (" + response.status + ").");
+        return data;
+      }
+      async function checkStatus() {
+        const accessToken = token();
+        if (!accessToken || !accountId) { show("Recover access first."); return; }
+        $("main-check").disabled = true;
+        try {
+          const data = await request("/session/status?accountId=" + encodeURIComponent(accountId), {headers:{"Authorization":"Bearer " + accessToken}});
+          const session = data.session || {};
+          renderQr(session.pairingQr || "");
+          show("Main account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown") + (session.pairingQr ? "\nA one-time pairing QR is ready. Scan it with the main WhatsApp phone." : ""));
+        } catch (error) { show("Status check failed: " + error.message); }
+        finally { $("main-check").disabled = !token(); }
+      }
+      $("main-recover").addEventListener("click", async () => {
+        const secret = $("main-admin-secret").value.trim();
+        if (!secret) { show("Enter the ByteHarbor admin secret first."); return; }
+        if (!window.confirm("Recover access for the main WhatsApp account only? This rotates that account's API token. It does not reset WhatsApp credentials or affect the testing account.")) return;
+        const button = $("main-recover");
+        button.disabled = true; button.textContent = "Recovering…";
+        try {
+          const data = await request("/admin/accounts/main-token", {method:"POST",headers:{"Authorization":"Bearer " + secret}});
+          if (!data.success || !data.account?.id || data.account.phoneNumber !== "233554279349" || !/^[a-f0-9]{64}$/i.test(data.accessToken || "")) throw new Error("The server did not return valid main-account access.");
+          accountId = data.account.id;
+          sessionStorage.setItem(TOKEN_KEY,data.accessToken);
+          $("main-admin-secret").value = "";
+          setReady(true);
+          show("Access recovered for the main WhatsApp account. Its token is stored in this browser tab only and is not displayed.");
+        } catch (error) { show("Access recovery failed: " + error.message); }
+        finally { button.disabled = false; button.textContent = "Recover main-account access"; }
+      });
+      $("main-start").addEventListener("click", async () => {
+        const accessToken = token();
+        if (!accessToken || !accountId) return;
+        const button = $("main-start");
+        button.disabled = true; button.textContent = "Starting…";
+        renderQr("");
+        show("Starting the main account session. Existing saved credentials will be reused; no reset is requested.");
+        try {
+          await request("/session/start",{method:"POST",headers:{"Authorization":"Bearer " + accessToken},body:JSON.stringify({accountId})});
+          for (let attempt=0;attempt<15;attempt++) {
+            await new Promise(resolve=>setTimeout(resolve,2000));
+            const data=await request("/session/status?accountId="+encodeURIComponent(accountId),{headers:{"Authorization":"Bearer "+accessToken}});
+            const session=data.session||{};
+            if(session.pairingQr){renderQr(session.pairingQr);show("Pairing QR ready for the main WhatsApp account. Scan it using WhatsApp → Linked devices → Link a device.");return;}
+            if(["connected","authenticated"].includes(session.status)){show("The main WhatsApp account is already connected.");return;}
+            show("Main account session: "+(session.status||"starting")+". Waiting for pairing information…");
+          }
+          await checkStatus();
+        } catch(error) { show("Could not start the main account session: "+error.message); }
+        finally { button.textContent = "Start / show pairing QR"; button.disabled = !token(); }
+      });
+      $("main-check").addEventListener("click",checkStatus);
+      $("main-forget").addEventListener("click",() => {
+        if(!window.confirm("Forget the main-account access token in this browser only? This will not stop NexaBot or delete WhatsApp credentials.")) return;
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+        accountId = ""; setReady(false); renderQr("");
+        show("This browser has forgotten the main-account token. The NexaBot session and WhatsApp credentials were not changed.");
+      });
+      setReady(false);
+    })();
+  </script>
+</body>
+</html>
