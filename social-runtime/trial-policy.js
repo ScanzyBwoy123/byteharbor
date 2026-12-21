@@ -8,8 +8,8 @@ function normalizeEmail(value) {
 }
 
 function validPhone(value) {
-  const phone = String(value || '').replace(/[\\s()-]/g, '');
-  return /^\\+[1-9]\\d{7,14}$/.test(phone) ? phone : null;
+  const phone = String(value || '').replace(/[\s()-]/g, '');
+  return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
 }
 
 function verifiedIdentity(user) {
