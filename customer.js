@@ -1,6 +1,7 @@
 (() => {
   const SUPABASE_URL = "https://dchmgbhywyvprnhcjuma.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99";
+  const NEXABOT_API_BASE = String(window.BYTEHARBOR_NEXABOT_API_BASE || "").replace(/\\/+$/, "");
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   let activeUser = null;
@@ -36,7 +37,7 @@
     $("bh-bot-count").textContent = bots.length + (bots.length === 1 ? " bot" : " bots");
     $("bh-customer-bots").innerHTML = botsResult.error
       ? '<div class="bh-customer-empty">Your bot information is temporarily unavailable.</div>'
-      : bots.length ? bots.map(bot => '<article class="bh-customer-card"><div class="bh-customer-card-head"><div><h3>'+esc(bot.bot_name)+'</h3><div class="bh-customer-meta">WhatsApp: '+esc(bot.whatsapp_number || "Not paired")+'</div></div><span class="bh-customer-status '+statusClass(bot.status)+'">'+esc((bot.status||"pending").replaceAll("_"," "))+'</span></div><p class="bh-customer-meta">Pairing and live controls will appear when your dedicated bot runtime is connected to this account.</p><div class="bh-customer-actions"><button class="quiet-button" type="button" disabled>Pair WhatsApp — coming soon</button><button class="quiet-button" type="button" disabled>Bot controls — coming soon</button></div></article>').join("")
+      : bots.length ? bots.map(bot => '<article class="bh-customer-card" data-bot-id="'+esc(bot.id)+'"><div class="bh-customer-card-head"><div><h3>'+esc(bot.bot_name)+'</h3><div class="bh-customer-meta">WhatsApp: '+esc(bot.whatsapp_number || "Not added")+'</div></div><span class="bh-customer-status '+statusClass(bot.status)+'">'+esc((bot.status||"pending").replaceAll("_"," "))+'</span></div><p class="bh-customer-meta">Connect your WhatsApp account securely using the pairing code below.</p><div class="bh-customer-actions"><button class="quiet-button bh-pair-start" type="button" data-bot-id="'+esc(bot.id)+'">Start WhatsApp pairing</button><button class="quiet-button bh-pair-code" type="button" data-bot-id="'+esc(bot.id)+'">Get pairing code</button></div><p class="bh-feedback bh-pair-feedback" id="bh-pair-feedback-'+esc(bot.id)+'" aria-live="polite"></p><div class="bh-pair-code-display" id="bh-pair-code-'+esc(bot.id)+'" hidden></div></article>').join("")
       : '<div class="bh-customer-empty">No bot has been assigned to this account yet. Contact ByteHarbor support if you have already purchased hosting.</div>';
     const subs = subsResult.data || [];
     $("bh-customer-subscriptions").innerHTML = subsResult.error
@@ -54,6 +55,50 @@
       : announcements.length ? announcements.map(item => '<article class="bh-announcement"><span class="bh-category">'+esc(item.category)+'</span><strong>'+esc(item.title)+'</strong><p>'+esc(item.body)+'</p><small>'+esc(dateText(item.created_at))+'</small></article>').join("")
       : '<p class="bh-muted">No announcements have been published yet.</p>';
   }
+
+
+  async function callNexaBot(botId, action) {
+    if (!NEXABOT_API_BASE) throw new Error("Pairing service address is not configured yet.");
+    const { data } = await db.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Your sign-in session has expired. Sign in again.");
+    const response = await fetch(NEXABOT_API_BASE + "/integrations/byteharbor/v1/bots/" +
+      encodeURIComponent(botId) + "/pairing/" + action, {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+    });
+    let result = {};
+    try { result = await response.json(); } catch {}
+    if (!response.ok || !result.success) throw new Error(result.error || "Pairing request failed (" + response.status + ").");
+    return result;
+  }
+
+  $("bh-customer-bots").addEventListener("click", async event => {
+    const button = event.target.closest(".bh-pair-start,.bh-pair-code");
+    if (!button) return;
+    const botId = button.dataset.botId;
+    const isStart = button.classList.contains("bh-pair-start");
+    const feedbackId = "bh-pair-feedback-" + botId;
+    const codeNode = $("bh-pair-code-" + botId);
+    button.disabled = true;
+    feedback(feedbackId, isStart ? "Starting your secure WhatsApp session…" : "Requesting a pairing code…");
+    if (codeNode) { codeNode.hidden = true; codeNode.textContent = ""; }
+    try {
+      const result = await callNexaBot(botId, isStart ? "start" : "code");
+      if (isStart) {
+        feedback(feedbackId, "Pairing session started. Wait a moment, then tap Get pairing code.");
+      } else {
+        const code = String(result.code || "");
+        if (!/^[A-Z0-9-]{6,12}$/.test(code)) throw new Error("The runtime returned an invalid pairing code.");
+        if (codeNode) { codeNode.textContent = code; codeNode.hidden = false; }
+        feedback(feedbackId, "Enter this code in WhatsApp → Linked devices → Link a device → Link with phone number.");
+      }
+    } catch (error) {
+      feedback(feedbackId, error.message || "Could not start pairing. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   $("bh-customer-login-form").addEventListener("submit", async event => {
     event.preventDefault();
