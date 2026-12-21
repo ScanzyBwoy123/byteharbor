@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="ByteHarbor — a simple home for your bots and apps.">
+  <title>Junior Dangote Hosting Base — Control Centre</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .activity-note{color:#91a2b7;margin:0 0 14px}
+    .social-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+    .social-service-card{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0;padding:18px;border:1px solid #26364a;border-radius:15px;background:linear-gradient(145deg,#142338,#101c2c)}
+    .social-service-card h3{margin:0 0 6px;font-size:16px;color:#edf4ff}
+    .social-service-card p{margin:0;color:#91a2b7;font-size:12px;line-height:1.6}
+    .social-service-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:25px;font-weight:800;color:#fff}
+    .social-facebook{background:#1877f2}.social-instagram{background:linear-gradient(135deg,#7b36b5,#e13f75,#f4a340)}.social-tiktok{background:#111;border:1px solid #344052}
+    .social-service-status{margin-top:auto;padding:6px 9px;border-radius:20px;background:#332d20;color:#e8ca8c;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+    .social-service-footnote{padding:14px 16px;border:1px solid #26364a;border-radius:12px;background:#101c2c;color:#9aabc0;font-size:11px;line-height:1.7}
+    .social-service-footnote strong{color:#e6edf7}
+    @media(max-width:850px){.social-service-grid{grid-template-columns:1fr}}
+
+    .activity-frame-wrap{width:100%;min-height:820px;overflow:hidden;border:1px solid #26364a;border-radius:16px;background:#071b17}
+    .activity-frame{display:block;width:100%;height:900px;border:0;background:#071b17}
+    @media(max-width:700px){.activity-frame-wrap{min-height:1050px}.activity-frame{height:1120px}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">B</span><span>byteharbor</span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <a class="nav-item active" href="#overview">▦ <span>Overview</span></a>
+      <a class="nav-item" href="#deployments">◈ <span>Deployments</span></a>
+      <a class="nav-item" href="#server-preview">▤ <span>Server console</span></a>
+      <a class="nav-item" href="#activity">◷ <span>Activity</span></a>
+      <a class="nav-item" href="customer.html">✉ <span>Customer portal</span></a>
+      <a class="nav-item" href="#social-services">◎ <span>Social bots</span></a>
+      <div class="sidebar-bottom"><div class="status-dot"></div><span>Platform preview</span></div>
+    </aside>
+    <main class="main-content" id="overview">
+      <header class="topbar"><a class="quiet-button" href="index.html" style="text-decoration:none">← Back to Hosting Base</a><div class="mobile-brand"><span class="brand-mark">B</span> byteharbor</div><span class="preview-pill">EARLY PREVIEW</span></header>
+      <section class="welcome">
+        <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Hosting Control Centre</h1><p class="muted">Manage your projects and services from one place.</p></div>
+        <button class="primary-button" id="new-deployment">＋ New deployment</button>
+      </section>
+      <section class="stats-grid" aria-label="Workspace summary">
+        <article class="stat-card"><span class="stat-label">Deployments</span><strong id="deployment-count">0</strong><span class="stat-note">Your hosted projects</span></article>
+        <article class="stat-card"><span class="stat-label">Deployed</span><strong id="deployed-count">0</strong><span class="stat-note">Completed deployments</span></article>
+        <article class="stat-card"><span class="stat-label">Workspace status</span><strong class="status-text"><i class="status-dot"></i> Ready</strong><span class="stat-note">Dashboard initialized</span></article>
+      </section>
+
+      <section class="section" id="social-services">
+        <div class="section-heading">
+          <div><p class="eyebrow">BYTEHARBOR SOCIAL</p><h2>Social bot services</h2></div>
+          <span class="demo-pill">BACKEND PREPARED</span>
+        </div>
+        <p class="activity-note">Manage separate Facebook, Instagram and TikTok services from one ByteHarbor account. Each platform has its own subscription. The three-day introductory trial is shared across all three platforms per verified phone number.</p>
+        <div class="social-service-grid">
+          <article class="social-service-card">
+            <div class="social-service-icon social-facebook">f</div>
+            <div><h3>Facebook</h3><p>Connect and manage an eligible Facebook professional account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+          <article class="social-service-card">
+            <div class="social-service-icon social-instagram">◎</div>
+            <div><h3>Instagram</h3><p>Connect and manage an eligible Instagram professional account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+          <article class="social-service-card">
+            <div class="social-service-icon social-tiktok">♪</div>
+            <div><h3>TikTok</h3><p>Connect and manage an eligible TikTok account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+        </div>
+        <div class="social-service-footnote"><strong>Trial policy:</strong> One three-day trial per verified phone number across Facebook, Instagram and TikTok combined. Platform subscriptions remain independent. Customer sign-in, OAuth connection, payments and live bot controls are not active yet.</div>
+      </section>
+
+      <section class="server-preview section" id="server-preview">
+        <div class="section-heading"><div><p class="eyebrow">SERVER MANAGEMENT</p><h2>Deployment overview</h2></div><span class="demo-pill">NORTHFLANK LIVE</span></div>
+        <div class="server-card">
+          <div class="server-head">
+            <div class="server-identity"><div class="server-icon">JS</div><div><h3>Your bot project</h3><div class="server-subtitle" id="service-status"><span class="offline-dot"></span> Waiting for Northflank <span class="runtime-tag">Node.js</span></div></div></div>
+            <div class="server-actions"><button class="icon-button" id="restart-preview" aria-label="Restart preview">↻</button><button class="icon-button" id="stop-preview" aria-label="Stop preview">■</button><button class="icon-button more-button" id="more-preview" aria-label="More options">•••</button></div>
+          </div>
+          <div class="resource-grid">
+            <div class="resource"><span>CPU</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Memory</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Storage</span><strong>—</strong><div class="meter"><i style="width:0%"></i></div></div>
+            <div class="resource"><span>Network</span><strong>—</strong><small>Waiting for runtime</small></div>
+            <div class="resource"><span>Deployment age</span><strong id="service-uptime">—</strong><small id="service-uptime-note">Waiting for service details</small></div>
+          </div>
+          <div class="console-panel">
+            <div class="console-heading"><div><strong>Console</strong><span>Northflank deployment logs</span></div><div class="console-tools log-controls"><select id="log-service" aria-label="Choose service"><option value="">Loading services…</option></select><select id="log-source" aria-label="Log type"><option value="runtime">Runtime</option><option value="build">Build</option></select><select id="log-range" aria-label="Log time range"><option value="1800">Last 30 minutes</option><option value="3600">Last 1 hour</option><option value="21600">Last 6 hours</option><option value="86400">Last 24 hours</option><option value="604800">Last 7 days</option><option value="1209600">Last 14 days</option><option value="2592000">Last 30 days</option><option value="7776000">Last 90 days</option></select><input id="log-search" type="search" placeholder="Filter logs" aria-label="Filter logs"><button id="search-logs" aria-label="Refresh logs" title="Refresh logs">↻</button><button id="clear-logs" aria-label="Clear visible logs" title="Clear visible logs">⌫</button><button id="copy-logs" aria-label="Copy logs" title="Copy logs">Copy logs</button></div></div>
+            <div class="console-body" id="console-body"><span class="console-prompt">dangote-host</span><p>Loading Northflank logs…</p></div>
+          </div>
+        </div>
+        <p class="preview-note">Live deployment information is supplied by Northflank. CPU, memory and network metrics are connected.</p>
+        <div class="storage-diagnostic">
+          <div><strong>Persistent storage diagnostic</strong><small>Checks /data and the two NexaBot account folders. Credential contents are never returned.</small></div>
+          <div class="storage-controls"><input id="storage-secret" type="password" autocomplete="off" placeholder="Admin diagnostic secret" aria-label="Admin diagnostic secret"><button id="storage-check" type="button">Run check</button></div>
+          <pre id="storage-result" aria-live="polite">Enter the admin secret to run the read-only check.</pre>
+        </div>
+        <div class="terminal-panel" id="terminal">
+          <div class="terminal-title"><div><strong>ByteHarbor Terminal</strong><small>Secure command console · approved commands only</small></div><span class="terminal-state">READY</span></div>
+          <pre class="terminal-output" id="terminal-output" aria-live="polite">ByteHarbor Console v1.0
+Type help to see available commands.
+This is not an unrestricted server shell.</pre>
+          <div class="terminal-auth"><input id="terminal-secret" type="password" autocomplete="off" placeholder="Admin secret for protected commands" aria-label="Admin secret for protected commands"></div>
+          <form class="terminal-input-row" id="terminal-form">
+            <label for="terminal-command">bh $</label>
+            <input id="terminal-command" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type help…" aria-label="Terminal command">
+            <button type="submit">Run</button>
+          </form>
+        </div>
+        <div class="nexabot-manager" id="nexabot-manager">
+          <div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>WhatsApp connection</h2></div><span class="runtime-tag">TEST ACCOUNT ONLY</span></div>
+          <p class="nexabot-note">Manage the new test account from ByteHarbor. This does not change the old WhatsApp account.</p>
+          <div class="nexabot-controls">
+            <input id="nexabot-admin-secret" type="password" autocomplete="off" placeholder="Admin secret" aria-label="Admin secret for test account token recovery">
+            <button id="nexabot-issue-token" type="button">Recover access</button>
+          </div>
+          <div class="nexabot-session">
+            <div><span class="nexabot-label">New test number</span><strong>+233 59 765 0556</strong></div>
+            <div><span class="nexabot-label">Session status</span><strong id="nexabot-session-status">Access not loaded</strong></div>
+            <div class="nexabot-session-actions">
+              <button id="nexabot-refresh" type="button" class="quiet-button">Check status</button>
+              <button id="nexabot-start" type="button" class="primary-button" disabled>Start / reconnect</button>
+              <button id="nexabot-repair" type="button" class="quiet-button" disabled>Restore WhatsApp pairing</button>
+              <button id="nexabot-clear-token" type="button" class="quiet-button">Forget this browser</button>
+            </div>
+          </div>
+          <div id="nexabot-qr-panel" hidden><strong>Scan with WhatsApp → Linked devices → Link a device</strong><div id="nexabot-qr" aria-label="One-time WhatsApp pairing QR code"></div><small>This QR code is shown only in this browser and expires when WhatsApp replaces it.</small></div>
+          <pre id="nexabot-session-result" aria-live="polite">Recover access once, then start the test account session. The access token is kept in this browser tab's session storage and is never printed here.</pre>
+        </div>
+        <div class="nexabot-manager" id="main-whatsapp-manager" style="margin-top:18px">
+          <div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>Main WhatsApp account</h2></div><span class="runtime-tag">MAIN ACCOUNT ONLY</span></div>
+          <p class="nexabot-note">Main-account pairing is now inside ByteHarbor. Sign in with your verified developer email in the Developer messaging section below before starting the session.</p>
+          <div class="activity-frame-wrap" style="min-height:1050px"><iframe class="activity-frame" title="Main WhatsApp account pairing" src="main-account.html" loading="eager" style="height:1120px"></iframe></div>
+        </div>
+      </section>
+
+      <section class="section" id="deployments">
+        <div class="section-heading"><div><p class="eyebrow">PROJECTS</p><h2>Your deployments</h2></div><button class="quiet-button" id="refresh">Refresh ↻</button></div>
+        <div class="empty-state"><div class="empty-icon">⌘</div><h3>No deployments yet</h3><p>Your bots and applications will appear here after you add them.</p><button class="secondary-button" id="empty-create">Create your first deployment</button></div>
+      </section>
+      <section class="section activity-section" id="activity">
+        <div class="section-heading">
+          <div><p class="eyebrow">CUSTOMER USAGE</p><h2>NexaBot activity dashboard</h2></div>
+          <a class="quiet-button" href="https://scanzybwoy123.github.io/NexaBot/admin.html" target="_blank" rel="noopener">Open separately ↗</a>
+        </div>
+        <p class="activity-note">Live customer, bot and usage metrics from NexaBot. Sign in inside the panel with your developer account.</p>
+        <div class="activity-frame-wrap" id="activity-dashboard">
+          <iframe class="activity-frame" title="NexaBot Developer Control Centre" src="https://scanzybwoy123.github.io/NexaBot/admin.html" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      </section>
+
+      <section class="section bh-messaging" id="developer-messaging">
+        <div class="section-heading"><div><p class="eyebrow">PRIVATE DEVELOPER AREA</p><h2>Developer messaging</h2></div><a class="quiet-button" href="customer.html" target="_blank" rel="noopener">Open customer portal ↗</a></div>
+        <article class="bh-panel bh-admin-panel">
+          <div class="bh-admin-heading"><div><p class="eyebrow">DEVELOPER ACCESS</p><h3>Private inbox and announcements management</h3></div><span id="bh-auth-status" class="demo-pill">Signed out</span></div>
+          <div id="bh-login-area"><p class="bh-muted">Sign in with your developer email. We’ll send a secure sign-in link.</p>
+            <form id="bh-login-form" class="bh-login-form"><input id="bh-admin-email" type="email" value="Scanzybwoy8@gmail.com" autocomplete="email" required><button class="primary-button" type="submit">Send sign-in link</button></form>
+            <p id="bh-login-feedback" class="bh-feedback" aria-live="polite"></p></div>
+          <div id="bh-admin-tools" hidden>
+            <div class="bh-admin-actions"><button type="button" class="quiet-button" id="bh-refresh-admin">Refresh inbox</button><button type="button" class="quiet-button" id="bh-sign-out">Sign out</button></div>
+            <div class="bh-admin-columns"><div><h4>Customer messages</h4><div id="bh-admin-inbox" class="bh-admin-list">Loading inbox…</div></div>
+              <div><h4>Publish an announcement</h4><form id="bh-announcement-form" class="bh-form">
+                <label for="bh-announcement-title">Title</label><input id="bh-announcement-title" maxlength="160" required>
+                <label for="bh-announcement-category">Category</label><select id="bh-announcement-category"><option value="announcement">Announcement</option><option value="service">Service update</option><option value="payment">Payment</option><option value="bot">Bot alert</option><option value="usage">Usage alert</option></select>
+                <label for="bh-announcement-body">Message</label><textarea id="bh-announcement-body" rows="4" maxlength="5000" required></textarea>
+                <button class="primary-button" type="submit">Publish update</button><p id="bh-announcement-feedback" class="bh-feedback" aria-live="polite"></p></form>
+                <h4 class="bh-existing-title">Published updates</h4><div id="bh-admin-announcements" class="bh-admin-list"></div></div></div>
+          </div>
+        </article>
+      </section>
+      <footer>ByteHarbor <span>•</span> Built for projects that keep moving.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="deployment-modal" hidden>
+    <section class="deployment-modal" role="dialog" aria-modal="true" aria-labelledby="deployment-title">
+      <div class="modal-heading"><div><p class="eyebrow">NEW PROJECT</p><h2 id="deployment-title">Create deployment</h2></div><button class="modal-close" id="close-modal" type="button" aria-label="Close">×</button></div>
+      <p class="modal-intro">Connect a GitHub project and prepare its runtime settings.</p>
+      <form id="deployment-form">
+        <label for="project-name">Project name</label>
+        <input id="project-name" name="projectName" placeholder="e.g. NexaBot" required maxlength="40">
+        <label for="repo-url">GitHub repository URL</label>
+        <input id="repo-url" name="repoUrl" type="url" placeholder="https://github.com/owner/repository" required>
+        <div class="form-two">
+          <div><label for="runtime">Runtime</label><select id="runtime" name="runtime"><option>Node.js</option></select></div>
+          <div><label for="branch">Branch</label><input id="branch" name="branch" value="main" required></div>
+        </div>
+        <label for="install-command">Install command</label>
+        <input id="install-command" name="installCommand" value="npm install">
+        <label for="start-command">Start command</label>
+        <input id="start-command" name="startCommand" value="npm start" required>
+        <p class="form-warning">This creates a local configuration preview only. No code is cloned and no bot is started yet. Do not enter passwords or API keys here.</p>
+        <div class="modal-actions"><button class="quiet-button" id="cancel-modal" type="button">Cancel</button><button class="primary-button" type="submit">Review configuration</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="messaging.css?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="messaging.js?v=3"></script>
+  <script src="app.js?v=developer-auth-1"></script>
+</body>
+</html>
