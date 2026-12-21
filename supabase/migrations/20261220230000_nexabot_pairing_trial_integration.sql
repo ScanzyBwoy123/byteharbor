@@ -127,6 +127,7 @@ BEGIN
      SET nexabot_account_id = p_nexabot_account_id,
          verified_whatsapp_number = p_verified_phone_e164,
          paired_at = COALESCE(paired_at, pg_catalog.now()),
+         status = 'connecting',
          updated_at = pg_catalog.now()
    WHERE id = p_bot_id;
 
