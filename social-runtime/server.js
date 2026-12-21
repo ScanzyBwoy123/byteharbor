@@ -183,6 +183,21 @@ app.post('/api/social/trial/claim', requireCustomer, async (req, res) => {
   let trial = null;
 
   try {
+    const { data: existing, error: lookupError } = await admin.from('byteharbor_social_subscriptions')
+      .select('id, status, trial_started_at, trial_ends_at, current_period_end')
+      .eq('owner_id', req.customer.id)
+      .eq('platform', platform)
+      .in('status', ['trialing', 'pending', 'active', 'past_due'])
+      .maybeSingle();
+    if (lookupError) return sendError(res, 500, 'Could not check the platform subscription.');
+    if (existing) {
+      if (existing.status === 'trialing' &&
+          new Date(existing.trial_ends_at).getTime() > Date.now()) {
+        return res.json({ ok: true, platform, subscription: existing, trialEndsAt: existing.trial_ends_at });
+      }
+      return sendError(res, 409, 'This platform already has a current subscription.');
+    }
+
     const matches = await findTrial(phoneHash, emailHash);
     if (matches.byEmail && matches.byEmail.phone_hmac !== phoneHash) {
       return sendError(res, 409, 'This verified email has already been used for a social-bot trial.');
@@ -228,22 +243,6 @@ app.post('/api/social/trial/claim', requireCustomer, async (req, res) => {
       }
     }
 
-    const { data: existing, error: lookupError } = await admin.from('byteharbor_social_subscriptions')
-      .select('id, status, trial_started_at, trial_ends_at, current_period_end')
-      .eq('owner_id', req.customer.id)
-      .eq('platform', platform)
-      .in('status', ['trialing', 'pending', 'active', 'past_due'])
-      .maybeSingle();
-    if (lookupError) return sendError(res, 500, 'Could not check the platform subscription.');
-
-    if (existing) {
-      if (existing.status === 'trialing' &&
-          new Date(existing.trial_ends_at).getTime() > Date.now()) {
-        return res.json({ ok: true, platform, subscription: existing, trialEndsAt: existing.trial_ends_at });
-      }
-      return sendError(res, 409, 'This platform already has a current subscription.');
-    }
-
     const { data: subscription, error: insertError } = await admin.from('byteharbor_social_subscriptions')
       .insert({
         owner_id: req.customer.id,
@@ -271,7 +270,7 @@ app.post('/api/social/trial/claim', requireCustomer, async (req, res) => {
       platform,
       subscription,
       trialEndsAt: trial.trial_ends_at,
-      message: 'Your three-day trial is active for this platform. The same verified phone cannot claim another trial after this trial window.'
+      message: 'Your three-day trial is active for this platform. The same verified phone can receive only one three-day trial across all social platforms.'
     });
   } catch {
     return sendError(res, 500, 'The trial request could not be completed.');
