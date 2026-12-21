@@ -675,3 +675,116 @@ loadResources();
   updateControls();
   if (token()) checkStatus();
 })();
+
+
+// NexaBot main-account controls. Separate access token and session from the test account.
+(function initNexaBotMainManager() {
+  const root = document.getElementById("nexabot-main-manager");
+  if (!root) return;
+  const API = "https://p01--nexabot--6tbybh762pv4.code.run";
+  const ACCOUNT = "f7d2c2cb-ea19-42de-a2ed-1de467a65624";
+  const KEY = "byteharbor.nexabot.main-account-token";
+  const $ = id => document.getElementById(id);
+  const admin = $("nexabot-main-admin-secret");
+  const issue = $("nexabot-main-issue-token");
+  const start = $("nexabot-main-start");
+  const refresh = $("nexabot-main-refresh");
+  const clear = $("nexabot-main-clear-token");
+  const repair = $("nexabot-main-repair");
+  const qrPanel = $("nexabot-main-qr-panel");
+  const qr = $("nexabot-main-qr");
+  const status = $("nexabot-main-session-status");
+  const output = $("nexabot-main-session-result");
+  const token = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
+  const show = message => { output.textContent = message; };
+  const controls = () => { start.disabled = !token(); repair.disabled = !token(); };
+  function renderQr(value) {
+    qr.replaceChildren();
+    qrPanel.hidden = !value;
+    if (!value) return;
+    if (typeof QRCode !== "function") { qr.textContent = "QR renderer unavailable. Refresh and retry."; return; }
+    new QRCode(qr, {text:value,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+  }
+  async function call(path, options={}) {
+    const response = await fetch(API + path, {...options, cache:"no-store", headers:{
+      Accept:"application/json",
+      ...(options.body ? {"Content-Type":"application/json"} : {}),
+      ...(options.headers || {})
+    }});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "NexaBot request failed (" + response.status + ").");
+    return data;
+  }
+  async function check() {
+    const access = token();
+    if (!access) { status.textContent = "Access not loaded"; show("Recover main-account access first."); controls(); return; }
+    refresh.disabled = true;
+    try {
+      const data = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT), {headers:{Authorization:"Bearer " + access}});
+      const session = data.session || {};
+      status.textContent = session.status || "Unknown";
+      renderQr(session.pairingQr || "");
+      show("Account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown"));
+    } catch (error) { status.textContent = "Check failed"; show(error.message); }
+    finally { refresh.disabled = false; controls(); }
+  }
+  issue.addEventListener("click", async () => {
+    const secret = admin.value.trim();
+    if (!secret) { show("Enter the admin secret first."); return; }
+    if (!window.confirm("Recover access for MAIN number +233 55 427 9349 only? Any previous main-account access token will stop working. The test account will not be changed.")) return;
+    issue.disabled = true; issue.textContent = "Recovering…";
+    try {
+      const data = await call("/admin/accounts/main-token",{method:"POST",headers:{Authorization:"Bearer " + secret}});
+      if (!data.success || data.account?.id !== ACCOUNT || !/^[a-f0-9]{64}$/i.test(data.accessToken || "")) throw new Error("The server did not return valid main-account access.");
+      sessionStorage.setItem(KEY,data.accessToken); admin.value = "";
+      status.textContent = "Access ready";
+      show("Access recovered for +233 55 427 9349. The token is stored in this browser tab and is not displayed.");
+      controls();
+    } catch (error) { show("Main-account access recovery failed: " + error.message); }
+    finally { issue.disabled = false; issue.textContent = "Recover main access"; }
+  });
+  start.addEventListener("click", async () => {
+    const access = token(); if (!access) return;
+    start.disabled = true; start.textContent = "Starting…"; status.textContent = "Starting";
+    show("Starting the main-account session. Existing saved credentials will be reused; no reset is requested.");
+    try {
+      const data = await call("/session/main-start",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
+      status.textContent = data.session?.status || "Starting";
+      for (let n=0;n<10;n++) {
+        await new Promise(resolve => setTimeout(resolve,2000));
+        const latest = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
+        status.textContent = latest.session?.status || "Unknown";
+        if (["connected","authenticated","auth_failed","disconnected"].includes(latest.session?.status)) break;
+      }
+      await check();
+    } catch (error) { status.textContent = "Start failed"; show("Could not start main session: " + error.message); }
+    finally { start.textContent = "Start / reconnect"; controls(); }
+  });
+  repair.addEventListener("click", async () => {
+    const access = token(); if (!access) return;
+    if (!window.confirm("Restore WhatsApp pairing for MAIN number +233 55 427 9349 only? This backs up and replaces only the main account's active credentials. The test account will not be touched. Continue only when you are ready to relink the main number.")) return;
+    repair.disabled = true; repair.textContent = "Preparing…"; status.textContent = "Preparing pairing"; renderQr("");
+    try {
+      await call("/session/main-re-pair",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
+      for (let n=0;n<30;n++) {
+        await new Promise(resolve => setTimeout(resolve,2000));
+        const latest = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
+        const session = latest.session || {}; status.textContent = session.status || "Unknown";
+        if (session.pairingQr) { renderQr(session.pairingQr); show("Fresh QR ready for +233 55 427 9349. Open WhatsApp → Linked devices → Link a device and scan it."); return; }
+        if (session.status === "connected") { renderQr(""); show("The main account connected successfully."); return; }
+      }
+      show("Pairing started, but no QR has arrived yet. Tap Check status shortly.");
+    } catch (error) { status.textContent = "Pairing failed"; show("Could not restore main pairing: " + error.message); }
+    finally { repair.disabled = !token(); repair.textContent = "Restore WhatsApp pairing"; }
+  });
+  refresh.addEventListener("click",check);
+  clear.addEventListener("click",() => {
+    if (!window.confirm("Forget only the main-account access token in this browser? This will not stop NexaBot or delete WhatsApp credentials.")) return;
+    try { sessionStorage.removeItem(KEY); } catch {}
+    status.textContent = "Access not loaded"; renderQr("");
+    show("Main-account token forgotten in this browser. The WhatsApp session and saved credentials were not changed.");
+    controls();
+  });
+  controls();
+  if (token()) check();
+})();
