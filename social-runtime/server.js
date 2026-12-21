@@ -6,6 +6,14 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { createClient } = require('@supabase/supabase-js');
+const {
+  PLATFORMS,
+  normalizeEmail,
+  validPhone,
+  verifiedIdentity,
+  createTrialWindow,
+  entitlementIsActive
+} = require('./trial-policy');
 
 const PORT = Number(process.env.PORT || 3100);
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -16,8 +24,6 @@ const ALLOWED_ORIGINS = new Set(
   (process.env.BYTEHARBOR_SOCIAL_ALLOWED_ORIGINS || 'https://scanzybwoy123.github.io')
     .split(',').map((value) => value.trim()).filter(Boolean)
 );
-const PLATFORMS = new Set(['facebook', 'instagram', 'tiktok']);
-const TRIAL_MS = 3 * 24 * 60 * 60 * 1000;
 
 const app = express();
 app.disable('x-powered-by');
@@ -57,15 +63,6 @@ function digest(value) {
   return crypto.createHmac('sha256', TRIAL_HMAC_SECRET).update(value).digest('hex');
 }
 
-function normalizeEmail(value) {
-  return String(value || '').trim().toLowerCase();
-}
-
-function validPhone(value) {
-  const phone = String(value || '').replace(/[\s()-]/g, '');
-  return /^\+[1-9]\d{7,14}$/.test(phone) ? phone : null;
-}
-
 function sendError(res, status, error) {
   return res.status(status).json({ ok: false, error });
 }
@@ -83,15 +80,6 @@ async function requireCustomer(req, res, next) {
   } catch {
     return sendError(res, 401, 'Could not verify your sign-in session.');
   }
-}
-
-function verifiedIdentity(user) {
-  const email = normalizeEmail(user.email);
-  const phone = validPhone(user.phone);
-  return Boolean(
-    email && user.email_confirmed_at &&
-    phone && user.phone_confirmed_at
-  );
 }
 
 async function findTrial(phoneHash, emailHash) {
@@ -155,9 +143,7 @@ app.get('/api/social/entitlements', requireCustomer, async (req, res) => {
   const entitlements = Object.fromEntries([...PLATFORMS].map((platform) => {
     const row = (data || []).find((item) => {
       if (item.platform !== platform) return false;
-      const end = item.status === 'trialing' ? item.trial_ends_at : item.current_period_end;
-      return end && new Date(end).getTime() > now &&
-        (item.status === 'trialing' || item.status === 'active');
+      return entitlementIsActive(item, now);
     });
     return [platform, {
       enabled: Boolean(row),
@@ -211,8 +197,7 @@ app.post('/api/social/trial/claim', requireCustomer, async (req, res) => {
         return sendError(res, 409, 'The three-day social-bot trial for this phone number has ended.');
       }
     } else {
-      const startedAt = now.toISOString();
-      const endsAt = new Date(now.getTime() + TRIAL_MS).toISOString();
+      const { trial_started_at: startedAt, trial_ends_at: endsAt } = createTrialWindow(now);
       const { data, error } = await admin.from('byteharbor_social_trial_registry')
         .insert({
           owner_id: req.customer.id,
