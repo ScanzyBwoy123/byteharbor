@@ -15,16 +15,10 @@ const {
   entitlementIsActive
 } = require('./trial-policy');
 
-const PORT = Number(process.env.PORT || 3100);
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const TRIAL_HMAC_SECRET = process.env.BYTEHARBOR_SOCIAL_TRIAL_HMAC_SECRET;
-const ALLOWED_ORIGINS = new Set(
-  (process.env.BYTEHARBOR_SOCIAL_ALLOWED_ORIGINS || 'https://scanzybwoy123.github.io')
-    .split(',').map((value) => value.trim()).filter(Boolean)
-);
-
+function createApp({ authClient, admin, trialHmacSecret, allowedOrigins = ['https://scanzybwoy123.github.io'] }) {
+const TRIAL_HMAC_SECRET = trialHmacSecret;
+const ALLOWED_ORIGINS = new Set(allowedOrigins);
+const configured = Boolean(authClient && admin && TRIAL_HMAC_SECRET);
 const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
@@ -43,21 +37,6 @@ app.use(rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false
 }));
-
-const configured = Boolean(
-  SUPABASE_URL && SUPABASE_ANON_KEY &&
-  SUPABASE_SERVICE_ROLE_KEY && TRIAL_HMAC_SECRET
-);
-const authClient = SUPABASE_URL && SUPABASE_ANON_KEY
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    })
-  : null;
-const admin = configured
-  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    })
-  : null;
 
 function digest(value) {
   return crypto.createHmac('sha256', TRIAL_HMAC_SECRET).update(value).digest('hex');
@@ -267,6 +246,25 @@ app.use((err, _req, res, _next) => {
   return sendError(res, 500, 'Internal server error.');
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log('ByteHarbor social runtime listening on port ' + PORT);
-});
+return app;
+}
+
+if (require.main === module) {
+  const PORT = Number(process.env.PORT || 3100);
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+  const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const TRIAL_HMAC_SECRET = process.env.BYTEHARBOR_SOCIAL_TRIAL_HMAC_SECRET;
+  const allowedOrigins = (process.env.BYTEHARBOR_SOCIAL_ALLOWED_ORIGINS || 'https://scanzybwoy123.github.io')
+    .split(',').map((value) => value.trim()).filter(Boolean);
+  const authClient = SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+    : null;
+  const admin = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+    : null;
+  const app = createApp({ authClient, admin, trialHmacSecret: TRIAL_HMAC_SECRET, allowedOrigins });
+  app.listen(PORT, '0.0.0.0', () => console.log('ByteHarbor social runtime listening on port ' + PORT));
+}
+
+module.exports = { createApp };
