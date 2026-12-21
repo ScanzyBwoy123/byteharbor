@@ -30,3 +30,6 @@ jobs:
       - name: Validate JavaScript syntax
         working-directory: social-runtime
         run: npm run check
+      - name: Run isolated social policy tests
+        working-directory: social-runtime
+        run: npm test
