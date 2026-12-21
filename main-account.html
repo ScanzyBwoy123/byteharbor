@@ -51,7 +51,7 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
     (() => {
-      const API = "https://p01--nexabot--6tbybh762pv4.code.run";
+      const API = "https://dangote-host-api.ddangote701.workers.dev";
       const TOKEN_KEY = "byteharbor.nexabot.main-account-token";
       const $ = id => document.getElementById(id);
       let accountId = "";
@@ -80,7 +80,7 @@
         if (!accessToken || !accountId) { show("Recover access first."); return; }
         $("main-check").disabled = true;
         try {
-          const data = await request("/session/status?accountId=" + encodeURIComponent(accountId), {headers:{"Authorization":"Bearer " + accessToken}});
+          const data = await request("/api/nexabot/main/session/status?accountId=" + encodeURIComponent(accountId), {headers:{"Authorization":"Bearer " + accessToken}});
           const session = data.session || {};
           renderQr(session.pairingQr || "");
           show("Main account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown") + (session.pairingQr ? "\nA one-time pairing QR is ready. Scan it with the main WhatsApp phone." : ""));
@@ -94,7 +94,7 @@
         const button = $("main-recover");
         button.disabled = true; button.textContent = "Recovering…";
         try {
-          const data = await request("/admin/accounts/main-token", {method:"POST",headers:{"Authorization":"Bearer " + secret}});
+          const data = await request("/api/nexabot/main-token", {method:"POST",headers:{"Authorization":"Bearer " + secret}});
           if (!data.success || !data.account?.id || data.account.phoneNumber !== "233554279349" || !/^[a-f0-9]{64}$/i.test(data.accessToken || "")) throw new Error("The server did not return valid main-account access.");
           accountId = data.account.id;
           sessionStorage.setItem(TOKEN_KEY,data.accessToken);
@@ -112,10 +112,10 @@
         renderQr("");
         show("Starting the main account session. Existing saved credentials will be reused; no reset is requested.");
         try {
-          await request("/session/start",{method:"POST",headers:{"Authorization":"Bearer " + accessToken},body:JSON.stringify({accountId})});
+          await request("/api/nexabot/main/session/start",{method:"POST",headers:{"Authorization":"Bearer " + accessToken},body:JSON.stringify({accountId})});
           for (let attempt=0;attempt<15;attempt++) {
             await new Promise(resolve=>setTimeout(resolve,2000));
-            const data=await request("/session/status?accountId="+encodeURIComponent(accountId),{headers:{"Authorization":"Bearer "+accessToken}});
+            const data=await request("/api/nexabot/main/session/status?accountId="+encodeURIComponent(accountId),{headers:{"Authorization":"Bearer "+accessToken}});
             const session=data.session||{};
             if(session.pairingQr){renderQr(session.pairingQr);show("Pairing QR ready for the main WhatsApp account. Scan it using WhatsApp → Linked devices → Link a device.");return;}
             if(["connected","authenticated"].includes(session.status)){show("The main WhatsApp account is already connected.");return;}
