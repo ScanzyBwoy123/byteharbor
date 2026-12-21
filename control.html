@@ -8,6 +8,13 @@
   <title>Junior Dangote Hosting Base — Control Centre</title>
   <link rel="stylesheet" href="styles.css">
   <style>
+    .control-group{border:1px solid #26364a;border-radius:16px;padding:0 16px;background:#101c2c}
+    .control-summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:center}
+    .control-summary::-webkit-details-marker{display:none}
+    .control-summary::after{content:"＋";margin-left:auto;color:#8fbfff;font-size:22px;font-weight:700}
+    .control-group[open]>.control-summary::after{content:"−"}
+    .control-group>.nexabot-manager{margin-top:10px}
+    .control-group[open]{padding-bottom:16px}
     .activity-note{color:#91a2b7;margin:0 0 14px}
     .social-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
     .social-service-card{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0;padding:18px;border:1px solid #26364a;border-radius:15px;background:linear-gradient(145deg,#142338,#101c2c)}
@@ -50,11 +57,11 @@
         <article class="stat-card"><span class="stat-label">Workspace status</span><strong class="status-text"><i class="status-dot"></i> Ready</strong><span class="stat-note">Dashboard initialized</span></article>
       </section>
 
-      <section class="section" id="social-services">
-        <div class="section-heading">
+      <details class="section control-group" id="social-services">
+        <summary class="control-summary"><div class="section-heading">
           <div><p class="eyebrow">BYTEHARBOR SOCIAL</p><h2>Social bot services</h2></div>
           <span class="demo-pill">BACKEND PREPARED</span>
-        </div>
+        </div></summary>
         <p class="activity-note">Manage separate Facebook, Instagram and TikTok services from one ByteHarbor account. Each platform has its own subscription. The three-day introductory trial is shared across all three platforms per verified phone number.</p>
         <div class="social-service-grid">
           <article class="social-service-card">
@@ -74,7 +81,7 @@
           </article>
         </div>
         <div class="social-service-footnote"><strong>Trial policy:</strong> One three-day trial per verified phone number across Facebook, Instagram and TikTok combined. Platform subscriptions remain independent. Customer sign-in, OAuth connection, payments and live bot controls are not active yet.</div>
-      </section>
+      </details>
 
       <section class="server-preview section" id="server-preview">
         <div class="section-heading"><div><p class="eyebrow">SERVER MANAGEMENT</p><h2>Deployment overview</h2></div><span class="demo-pill">NORTHFLANK LIVE</span></div>
@@ -113,6 +120,8 @@ This is not an unrestricted server shell.</pre>
             <button type="submit">Run</button>
           </form>
         </div>
+        <details class="section control-group" id="nexabot-controls">
+          <summary class="control-summary"><div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>WhatsApp accounts</h2></div><span class="runtime-tag">TEST + MAIN ACCOUNTS</span></div></summary>
         <div class="nexabot-manager" id="nexabot-manager">
           <div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>WhatsApp connection</h2></div><span class="runtime-tag">TEST ACCOUNT ONLY</span></div>
           <p class="nexabot-note">Manage the new test account from ByteHarbor. This does not change the old WhatsApp account.</p>
@@ -138,6 +147,7 @@ This is not an unrestricted server shell.</pre>
           <p class="nexabot-note">Main-account pairing is now inside ByteHarbor. Sign in with your verified developer email in the Developer messaging section below before starting the session.</p>
           <div class="activity-frame-wrap" style="min-height:1050px"><iframe class="activity-frame" title="Main WhatsApp account pairing" src="main-account.html" loading="eager" style="height:1120px"></iframe></div>
         </div>
+        </details>
       </section>
 
       <section class="section" id="deployments">
