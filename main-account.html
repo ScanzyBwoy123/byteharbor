@@ -123,7 +123,7 @@
         const button = $("main-start");
         button.disabled = true; button.textContent = "Starting…";
         renderQr("");
-        show("Starting the main account session. Existing saved credentials will be reused; no reset is requested.");
+        show("Preparing a fresh pairing session for the main WhatsApp account. Existing authentication files are backed up before re-pairing.");
         try {
           await request("/api/nexabot/main/session/start",{method:"POST",headers:{"Authorization":"Bearer " + accessToken},body:JSON.stringify({accountId})});
           for (let attempt=0;attempt<15;attempt++) {
