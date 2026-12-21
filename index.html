@@ -9,6 +9,17 @@
   <link rel="stylesheet" href="styles.css">
   <style>
     .activity-note{color:#91a2b7;margin:0 0 14px}
+    .social-service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+    .social-service-card{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0;padding:18px;border:1px solid #26364a;border-radius:15px;background:linear-gradient(145deg,#142338,#101c2c)}
+    .social-service-card h3{margin:0 0 6px;font-size:16px;color:#edf4ff}
+    .social-service-card p{margin:0;color:#91a2b7;font-size:12px;line-height:1.6}
+    .social-service-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:25px;font-weight:800;color:#fff}
+    .social-facebook{background:#1877f2}.social-instagram{background:linear-gradient(135deg,#7b36b5,#e13f75,#f4a340)}.social-tiktok{background:#111;border:1px solid #344052}
+    .social-service-status{margin-top:auto;padding:6px 9px;border-radius:20px;background:#332d20;color:#e8ca8c;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+    .social-service-footnote{padding:14px 16px;border:1px solid #26364a;border-radius:12px;background:#101c2c;color:#9aabc0;font-size:11px;line-height:1.7}
+    .social-service-footnote strong{color:#e6edf7}
+    @media(max-width:850px){.social-service-grid{grid-template-columns:1fr}}
+
     .activity-frame-wrap{width:100%;min-height:820px;overflow:hidden;border:1px solid #26364a;border-radius:16px;background:#071b17}
     .activity-frame{display:block;width:100%;height:900px;border:0;background:#071b17}
     @media(max-width:700px){.activity-frame-wrap{min-height:1050px}.activity-frame{height:1120px}}
@@ -24,6 +35,7 @@
       <a class="nav-item" href="#server-preview">▤ <span>Server console</span></a>
       <a class="nav-item" href="#activity">◷ <span>Activity</span></a>
       <a class="nav-item" href="customer.html">✉ <span>Customer portal</span></a>
+      <a class="nav-item" href="#social-services">◎ <span>Social bots</span></a>
       <div class="sidebar-bottom"><div class="status-dot"></div><span>Platform preview</span></div>
     </aside>
     <main class="main-content" id="overview">
@@ -36,6 +48,32 @@
         <article class="stat-card"><span class="stat-label">Deployments</span><strong id="deployment-count">0</strong><span class="stat-note">Your hosted projects</span></article>
         <article class="stat-card"><span class="stat-label">Deployed</span><strong id="deployed-count">0</strong><span class="stat-note">Completed deployments</span></article>
         <article class="stat-card"><span class="stat-label">Workspace status</span><strong class="status-text"><i class="status-dot"></i> Ready</strong><span class="stat-note">Dashboard initialized</span></article>
+      </section>
+
+      <section class="section" id="social-services">
+        <div class="section-heading">
+          <div><p class="eyebrow">BYTEHARBOR SOCIAL</p><h2>Social bot services</h2></div>
+          <span class="demo-pill">BACKEND PREPARED</span>
+        </div>
+        <p class="activity-note">Manage separate Facebook, Instagram and TikTok services from one ByteHarbor account. Each platform has its own subscription. The three-day introductory trial is shared across all three platforms per verified phone number.</p>
+        <div class="social-service-grid">
+          <article class="social-service-card">
+            <div class="social-service-icon social-facebook">f</div>
+            <div><h3>Facebook</h3><p>Connect and manage an eligible Facebook professional account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+          <article class="social-service-card">
+            <div class="social-service-icon social-instagram">◎</div>
+            <div><h3>Instagram</h3><p>Connect and manage an eligible Instagram professional account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+          <article class="social-service-card">
+            <div class="social-service-icon social-tiktok">♪</div>
+            <div><h3>TikTok</h3><p>Connect and manage an eligible TikTok account.</p></div>
+            <span class="social-service-status">Connection pending</span>
+          </article>
+        </div>
+        <div class="social-service-footnote"><strong>Trial policy:</strong> One three-day trial per verified phone number across Facebook, Instagram and TikTok combined. Platform subscriptions remain independent. Customer sign-in, OAuth connection, payments and live bot controls are not active yet.</div>
       </section>
 
       <section class="server-preview section" id="server-preview">
