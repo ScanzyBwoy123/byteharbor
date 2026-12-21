@@ -49,13 +49,20 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="messaging.js?v=4"></script>
   <script>
     (() => {
       const API = "https://dangote-host-api.ddangote701.workers.dev";
       const TOKEN_KEY = "byteharbor.nexabot.main-account-token";
       const $ = id => document.getElementById(id);
       let accountId = "";
-      const token = () => { try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; } };
+      const developerToken = async () => {
+        if (typeof window.byteharborGetDeveloperAccessToken !== "function") throw new Error("Developer sign-in is unavailable. Sign in from ByteHarbor first.");
+        const value = await window.byteharborGetDeveloperAccessToken();
+        if (!value) throw new Error("Sign in with your verified ByteHarbor developer email on the homepage first.");
+        return value;
+      };
       function show(message) { $("main-result").textContent = message; }
       function setReady(ready) { $("main-start").disabled = !ready; $("main-check").disabled = !ready; }
       function renderQr(value) {
@@ -76,8 +83,9 @@
         return data;
       }
       async function checkStatus() {
-        const accessToken = token();
-        if (!accessToken || !accountId) { show("Recover access first."); return; }
+        let accessToken;
+        try { accessToken = await developerToken(); } catch (error) { show(error.message); return; }
+        if (!accountId) { show("Recover main-account access first."); return; }
         $("main-check").disabled = true;
         try {
           const data = await request("/api/nexabot/main/session/status?accountId=" + encodeURIComponent(accountId), {headers:{"Authorization":"Bearer " + accessToken}});
@@ -85,7 +93,7 @@
           renderQr(session.pairingQr || "");
           show("Main account: " + data.phoneNumber + "\nSession: " + (session.status || "unknown") + (session.pairingQr ? "\nA one-time pairing QR is ready. Scan it with the main WhatsApp phone." : ""));
         } catch (error) { show("Status check failed: " + error.message); }
-        finally { $("main-check").disabled = !token(); }
+        finally { $("main-check").disabled = !accountId; }
       }
       $("main-recover").addEventListener("click", async () => {
         const secret = $("main-admin-secret").value.trim();
@@ -98,6 +106,7 @@
           if (!data.success || !data.account?.id || data.account.phoneNumber !== "233554279349" || !/^[a-f0-9]{64}$/i.test(data.accessToken || "")) throw new Error("The server did not return valid main-account access.");
           accountId = data.account.id;
           sessionStorage.setItem(TOKEN_KEY,data.accessToken);
+          sessionStorage.setItem(TOKEN_KEY + ".accountId", accountId);
           $("main-admin-secret").value = "";
           setReady(true);
           show("Access recovered for the main WhatsApp account. Its token is stored in this browser tab only and is not displayed.");
@@ -105,8 +114,9 @@
         finally { button.disabled = false; button.textContent = "Recover main-account access"; }
       });
       $("main-start").addEventListener("click", async () => {
-        const accessToken = token();
-        if (!accessToken || !accountId) return;
+        let accessToken;
+        try { accessToken = await developerToken(); } catch (error) { show(error.message); return; }
+        if (!accountId) { show("Recover main-account access first."); return; }
         const button = $("main-start");
         button.disabled = true; button.textContent = "Starting…";
         renderQr("");
@@ -123,16 +133,17 @@
           }
           await checkStatus();
         } catch(error) { show("Could not start the main account session: "+error.message); }
-        finally { button.textContent = "Start / show pairing QR"; button.disabled = !token(); }
+        finally { button.textContent = "Start / show pairing QR"; button.disabled = !accountId; }
       });
       $("main-check").addEventListener("click",checkStatus);
       $("main-forget").addEventListener("click",() => {
         if(!window.confirm("Forget the main-account access token in this browser only? This will not stop NexaBot or delete WhatsApp credentials.")) return;
-        try { sessionStorage.removeItem(TOKEN_KEY); } catch {}
+        try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY + ".accountId"); } catch {}
         accountId = ""; setReady(false); renderQr("");
         show("This browser has forgotten the main-account token. The NexaBot session and WhatsApp credentials were not changed.");
       });
-      setReady(false);
+      accountId = sessionStorage.getItem(TOKEN_KEY + ".accountId") || "";
+      setReady(Boolean(accountId));
     })();
   </script>
 </body>
