@@ -36,9 +36,11 @@
       </div>
       <div class="pair-actions">
         <button class="primary-button" id="main-start" type="button" disabled>Start / show pairing QR</button>
+        <button class="quiet-button" id="main-code" type="button" disabled>Generate phone pairing code</button>
         <button class="quiet-button" id="main-check" type="button" disabled>Check status</button>
         <button class="quiet-button" id="main-forget" type="button">Forget this browser token</button>
       </div>
+      <div id="main-code-panel" hidden style="margin-top:18px;padding:18px;text-align:center;background:#fff;border-radius:14px;color:#172235"><strong>WhatsApp phone pairing code</strong><div id="main-code-value" style="font-size:28px;font-weight:800;letter-spacing:4px;margin:14px 0"></div><small>On your main phone: WhatsApp → Linked devices → Link a device → Link with phone number instead.</small></div>
       <div id="main-qr-panel" hidden>
         <strong>On the main phone: WhatsApp → Linked devices → Link a device</strong>
         <div id="main-qr" aria-label="Main WhatsApp pairing QR code"></div>
@@ -64,7 +66,8 @@
         return value;
       };
       function show(message) { $("main-result").textContent = message; }
-      function setReady(ready) { $("main-start").disabled = !ready; $("main-check").disabled = !ready; }
+      function setReady(ready) { $("main-start").disabled = !ready; $("main-check").disabled = !ready; $("main-code").disabled = !ready; }
+      function renderCode(value) { $("main-code-panel").hidden = !value; $("main-code-value").textContent = value || ""; }
       function renderQr(value) {
         $("main-qr").replaceChildren();
         $("main-qr-panel").hidden = !value;
@@ -135,11 +138,26 @@
         } catch(error) { show("Could not start the main account session: "+error.message); }
         finally { button.textContent = "Start / show pairing QR"; button.disabled = !accountId; }
       });
+      async function generatePhoneCode() {
+        let accessToken;
+        try { accessToken = await developerToken(); } catch (error) { show(error.message); return; }
+        if (!accountId) { show("Recover main-account access first."); return; }
+        const button = $("main-code");
+        button.disabled = true; button.textContent = "Requesting code…";
+        try {
+          const data = await request("/api/nexabot/main/pairing/request", {method:"POST",headers:{"Authorization":"Bearer "+accessToken},body:JSON.stringify({accountId})});
+          if (!data.code) throw new Error("NexaBot did not return a pairing code.");
+          renderQr(""); renderCode(data.code);
+          show("Phone pairing code ready. Enter it on the main phone in WhatsApp → Linked devices → Link a device → Link with phone number instead.");
+        } catch (error) { show("Pairing code unavailable: "+error.message); }
+        finally { button.disabled = !accountId; button.textContent = "Generate phone pairing code"; }
+      }
+      $("main-code").addEventListener("click",generatePhoneCode);
       $("main-check").addEventListener("click",checkStatus);
       $("main-forget").addEventListener("click",() => {
         if(!window.confirm("Forget the main-account access token in this browser only? This will not stop NexaBot or delete WhatsApp credentials.")) return;
         try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY + ".accountId"); } catch {}
-        accountId = ""; setReady(false); renderQr("");
+        accountId = ""; setReady(false); renderQr(""); renderCode("");
         show("This browser has forgotten the main-account token. The NexaBot session and WhatsApp credentials were not changed.");
       });
       accountId = sessionStorage.getItem(TOKEN_KEY + ".accountId") || "";
