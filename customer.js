@@ -1,7 +1,7 @@
 (() => {
   const SUPABASE_URL = "https://dchmgbhywyvprnhcjuma.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99";
-  const NEXABOT_API_BASE = String(window.BYTEHARBOR_NEXABOT_API_BASE || "").replace(/\\/+$/, "");
+  const NEXABOT_API_BASE = String(window.BYTEHARBOR_NEXABOT_API_BASE || "").replace(/\/+$/, "");
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const $ = id => document.getElementById(id);
   let activeUser = null;
