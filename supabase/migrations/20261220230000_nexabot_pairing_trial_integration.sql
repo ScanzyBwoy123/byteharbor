@@ -150,3 +150,33 @@ REVOKE ALL ON FUNCTION byteharbor_private.confirm_nexabot_pairing_and_claim_tria
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION byteharbor_private.confirm_nexabot_pairing_and_claim_trial(uuid, uuid, text, text)
   TO service_role;
+
+
+-- PostgREST exposes the public schema. This narrowly scoped wrapper is the
+-- only HTTP entry point; the underlying registry remains in the private schema.
+CREATE OR REPLACE FUNCTION public.byteharbor_confirm_nexabot_pairing_and_claim_trial(
+  p_bot_id uuid,
+  p_nexabot_account_id uuid,
+  p_verified_phone_e164 text,
+  p_phone_hash text
+)
+RETURNS TABLE (
+  trial_activated boolean,
+  trial_started_at timestamptz,
+  trial_expires_at timestamptz,
+  reason text
+)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $wrapper$
+  SELECT *
+  FROM byteharbor_private.confirm_nexabot_pairing_and_claim_trial(
+    p_bot_id, p_nexabot_account_id, p_verified_phone_e164, p_phone_hash
+  );
+$wrapper$;
+
+REVOKE ALL ON FUNCTION public.byteharbor_confirm_nexabot_pairing_and_claim_trial(uuid, uuid, text, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.byteharbor_confirm_nexabot_pairing_and_claim_trial(uuid, uuid, text, text)
+  TO service_role;
