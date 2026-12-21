@@ -188,6 +188,27 @@ GRANT EXECUTE ON FUNCTION public.byteharbor_confirm_nexabot_pairing_and_claim_tr
 );
 REVOKE ALL ON TABLE byteharbor_private.trial_phone_claims
   FROM PUBLIC, anon, authenticated, service_role;
+ALTER TABLE byteharbor_private.trial_phone_claims ENABLE ROW LEVEL SECURITY;
+
+-- Lifetime claims are append-only: a consumed phone trial must never be
+-- deleted or edited to make the same number eligible again.
+CREATE OR REPLACE FUNCTION byteharbor_private.prevent_trial_claim_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $trigger$
+BEGIN
+  RAISE EXCEPTION 'WhatsApp trial claims are immutable';
+END
+$trigger$;
+
+REVOKE ALL ON FUNCTION byteharbor_private.prevent_trial_claim_mutation()
+  FROM PUBLIC, anon, authenticated, service_role;
+DROP TRIGGER IF EXISTS trial_phone_claims_immutable
+  ON byteharbor_private.trial_phone_claims;
+CREATE TRIGGER trial_phone_claims_immutable
+  BEFORE UPDATE OR DELETE ON byteharbor_private.trial_phone_claims
+  FOR EACH ROW EXECUTE FUNCTION byteharbor_private.prevent_trial_claim_mutation();
 
 ALTER TABLE public.byteharbor_customer_bots
   ADD COLUMN IF NOT EXISTS nexabot_account_id uuid,
