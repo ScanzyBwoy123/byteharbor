@@ -720,7 +720,7 @@ loadResources();
     if (!access) { status.textContent = "Access not loaded"; show("Recover main-account access first."); controls(); return; }
     refresh.disabled = true;
     try {
-      const data = await call("/session/status?accountId=" + encodeURIComponent(ACCOUNT), {headers:{Authorization:"Bearer " + access}});
+      const data = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT), {headers:{Authorization:"Bearer " + access}});
       const session = data.session || {};
       status.textContent = session.status || "Unknown";
       renderQr(session.pairingQr || "");
@@ -748,11 +748,11 @@ loadResources();
     start.disabled = true; start.textContent = "Starting…"; status.textContent = "Starting";
     show("Starting the main-account session. Existing saved credentials will be reused; no reset is requested.");
     try {
-      const data = await call("/session/start",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
+      const data = await call("/session/main-start",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
       status.textContent = data.session?.status || "Starting";
       for (let n=0;n<10;n++) {
         await new Promise(resolve => setTimeout(resolve,2000));
-        const latest = await call("/session/status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
+        const latest = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
         status.textContent = latest.session?.status || "Unknown";
         if (["connected","authenticated","auth_failed","disconnected"].includes(latest.session?.status)) break;
       }
@@ -765,10 +765,10 @@ loadResources();
     if (!window.confirm("Restore WhatsApp pairing for MAIN number +233 55 427 9349 only? This backs up and replaces only the main account's active credentials. The test account will not be touched. Continue only when you are ready to relink the main number.")) return;
     repair.disabled = true; repair.textContent = "Preparing…"; status.textContent = "Preparing pairing"; renderQr("");
     try {
-      await call("/session/re-pair-main",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
+      await call("/session/main-re-pair",{method:"POST",headers:{Authorization:"Bearer " + access},body:JSON.stringify({accountId:ACCOUNT})});
       for (let n=0;n<30;n++) {
         await new Promise(resolve => setTimeout(resolve,2000));
-        const latest = await call("/session/status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
+        const latest = await call("/session/main-status?accountId=" + encodeURIComponent(ACCOUNT),{headers:{Authorization:"Bearer " + access}});
         const session = latest.session || {}; status.textContent = session.status || "Unknown";
         if (session.pairingQr) { renderQr(session.pairingQr); show("Fresh QR ready for +233 55 427 9349. Open WhatsApp → Linked devices → Link a device and scan it."); return; }
         if (session.status === "connected") { renderQr(""); show("The main account connected successfully."); return; }
