@@ -95,6 +95,26 @@ This is not an unrestricted server shell.</pre>
           <div id="nexabot-qr-panel" hidden><strong>Scan with WhatsApp → Linked devices → Link a device</strong><div id="nexabot-qr" aria-label="One-time WhatsApp pairing QR code"></div><small>This QR code is shown only in this browser and expires when WhatsApp replaces it.</small></div>
           <pre id="nexabot-session-result" aria-live="polite">Recover access once, then start the test account session. The access token is kept in this browser tab's session storage and is never printed here.</pre>
         </div>
+        <div class="nexabot-manager" id="nexabot-main-manager">
+          <div class="section-heading"><div><p class="eyebrow">NEXABOT CONTROL</p><h2>Main WhatsApp connection</h2></div><span class="runtime-tag">MAIN ACCOUNT ONLY</span></div>
+          <p class="nexabot-note">Separate access and WhatsApp session for +233 55 427 9349. The test account controls above remain independent.</p>
+          <div class="nexabot-controls">
+            <input id="nexabot-main-admin-secret" type="password" autocomplete="off" placeholder="Admin secret" aria-label="Admin secret for main account token recovery">
+            <button id="nexabot-main-issue-token" type="button">Recover main access</button>
+          </div>
+          <div class="nexabot-session">
+            <div><span class="nexabot-label">Main number</span><strong>+233 55 427 9349</strong></div>
+            <div><span class="nexabot-label">Session status</span><strong id="nexabot-main-session-status">Access not loaded</strong></div>
+            <div class="nexabot-session-actions">
+              <button id="nexabot-main-refresh" type="button" class="quiet-button">Check status</button>
+              <button id="nexabot-main-start" type="button" class="primary-button" disabled>Start / reconnect</button>
+              <button id="nexabot-main-repair" type="button" class="quiet-button" disabled>Restore WhatsApp pairing</button>
+              <button id="nexabot-main-clear-token" type="button" class="quiet-button">Forget this browser</button>
+            </div>
+          </div>
+          <div id="nexabot-main-qr-panel" hidden><strong>Scan with WhatsApp → Linked devices → Link a device</strong><div id="nexabot-main-qr" aria-label="One-time WhatsApp pairing QR code"></div><small>This QR code is shown only in this browser and expires when WhatsApp replaces it.</small></div>
+          <pre id="nexabot-main-session-result" aria-live="polite">Recover main-account access, then start its session. No existing credentials are reset by Start / reconnect.</pre>
+        </div>
       </section>
 
       <section class="section" id="deployments">
