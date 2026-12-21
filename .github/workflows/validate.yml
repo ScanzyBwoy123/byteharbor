@@ -1,0 +1,35 @@
+name: ByteHarbor validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - nexabot-integration-prep
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check customer.js
+          node --check messaging.js
+          node --check customer-runtime/server.js
+      - name: Check patch whitespace
+        run: git diff --check
+      - name: Verify migration safety guards are present
+        run: |
+          grep -q "REVOKE ALL ON FUNCTION public.byteharbor_confirm_nexabot_pairing_and_claim_trial" supabase/migrations/20261220230000_nexabot_pairing_trial_integration.sql
+          grep -q "TO service_role" supabase/migrations/20261220230000_nexabot_pairing_trial_integration.sql
+          grep -q "trial_expires_at > trial_started_at" supabase/migrations/20261220230000_nexabot_pairing_trial_integration.sql
