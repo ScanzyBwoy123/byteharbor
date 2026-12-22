@@ -123,4 +123,4 @@ button,input,select,textarea{font:inherit}
 #previewVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050505;z-index:1}
 .preview-inner canvas{display:none!important}
 #textPreview{z-index:2}
-.caption-preview{position:absolute;z-index:3;left:5%;right:5%;bottom:7%;text-align:center;color:#fff;font-size:clamp(17px,2.8vw,34px);font-weight:850;line-height:1.2;text-shadow:0 2px 4px #000,0 3px 12px #000;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}
+.caption-preview{position:absolute;z-index:3;left:5%;right:5%;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-size:clamp(25px,4.5vw,54px);font-weight:900;line-height:1.08;letter-spacing:.2px;text-transform:uppercase;-webkit-text-stroke:1.2px #111;text-shadow:0 2px 3px #000,0 4px 12px #000;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}
