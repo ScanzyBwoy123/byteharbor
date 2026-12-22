@@ -89,3 +89,28 @@ button,input,select,textarea{font:inherit}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1050px){.workspace{grid-template-columns:205px minmax(320px,1fr)}.right-panel{grid-column:1/-1;border-left:0;border-top:1px solid #303030;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 15px;overflow:visible}.right-panel .panel-title,.export-info{grid-column:1/-1}.editor{min-height:600px}.preview-stage{max-height:420px}}
 @media(max-width:680px){.topbar{height:54px;padding:0 11px}.brand{font-size:10px;letter-spacing:.5px}.brand-mark{width:27px;height:27px}.save-state{display:none}.export-btn{padding:9px 13px;font-size:10px;min-width:83px}.workspace{height:auto;min-height:calc(100vh - 54px);display:flex;flex-direction:column;overflow:visible}.editor{order:1;min-height:0;padding:12px 9px 14px;overflow:visible}.preview-heading{padding:0 2px}.preview-stage{flex:none;height:auto;min-height:190px;max-height:none;aspect-ratio:16/10;padding:7px;margin:10px 0 5px}.preview-inner{width:100%;max-height:none}.transport{height:44px;padding-bottom:6px}.timeline-panel{padding:10px;min-height:185px}.timeline-heading{flex-direction:column;gap:9px}.timeline-actions{width:100%;justify-content:flex-start}.timeline-actions button{flex:1 1 auto;padding:8px 7px}.ruler{padding-left:43px}.track-row{grid-template-columns:35px minmax(0,1fr);gap:6px}.trim-controls{grid-template-columns:1fr;gap:8px;margin-top:10px}.left-panel{order:2;border-right:0;border-top:1px solid #303030;display:block;padding:14px 12px;overflow:visible}.import-card{height:88px}.media-item{min-height:42px;margin-top:8px}.tools-title{margin-top:16px}.tool-button{display:inline-flex;width:31%;justify-content:center;gap:6px;margin:2px 1%;padding:0 5px}.tool-button span{font-size:10px}.panel-note{margin:12px 3px 0;padding-top:10px}.right-panel{order:3;display:block;padding:14px 12px;border-left:0;border-top:1px solid #303030;overflow:visible}.property-group{margin:13px 2px}.export-info{margin-top:18px}.preview-tools{gap:8px}.preview-live{display:none!important}}
+
+/* Caption editor and copy generator */
+.feature-card{margin:19px 0;padding:12px;border:1px solid #383838;border-radius:7px;background:#202020}
+.feature-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.feature-heading strong{font-size:10px;color:#f2f2f2}
+.feature-heading span{font-size:8px;color:#65dcb2;text-transform:uppercase;letter-spacing:.7px}
+.caption-inputs,.generator-card{display:flex;flex-direction:column;gap:8px}
+.caption-inputs>label,.generator-card>label{font-size:9px;color:#bcbcbc;font-weight:650}
+.caption-inputs textarea,.generator-card textarea,.caption-time input{width:100%;display:block;margin-top:5px;background:#151515;border:1px solid #3b3b3b;border-radius:5px;padding:8px;color:#f5f5f5;font:11px inherit;resize:vertical}
+.caption-time{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.caption-time label{font-size:9px;color:#aaa}
+.caption-time input{font-size:10px}
+.feature-button{width:100%;border:1px solid #397a62;border-radius:5px;background:#1e4939;color:#8ff0c8;padding:9px;font-size:10px;font-weight:750;cursor:pointer}
+.feature-button:hover{background:#285b46}
+.caption-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.empty-feature{font-size:9px;color:#777;line-height:1.5}
+.caption-row{display:flex;gap:5px;align-items:stretch}
+.caption-pick{flex:1;min-width:0;text-align:left;background:#292929;border:1px solid #3a3a3a;border-radius:4px;padding:8px;color:#ddd;font-size:9px;overflow-wrap:anywhere}
+.caption-delete{width:29px;border:1px solid #493737;border-radius:4px;background:#302222;color:#f09c9c;font-size:16px}
+.generator-card select{background:#151515;border:1px solid #3b3b3b;border-radius:5px;padding:8px;color:#eee;font-size:10px}
+.generated-ideas{display:flex;flex-direction:column;gap:6px}
+.idea-item{width:100%;text-align:left;background:#292929;border:1px solid #414141;border-radius:5px;padding:9px;color:#e4e4e4;font-size:10px;line-height:1.45;cursor:pointer}
+.idea-item:hover{border-color:#4c9b7c;background:#26352e}
+.generator-card>small{font-size:8px;color:#858585;line-height:1.5}
+@media(max-width:680px){.feature-card{margin:14px 0}.caption-time{grid-template-columns:1fr 1fr}}
