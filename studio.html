@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1019">
+<meta name="theme-color" content="#111111">
 <meta name="description" content="ByteHarbor Studio — create and edit videos in your browser.">
 <title>ByteHarbor Studio</title>
 <link rel="stylesheet" href="studio.css">
@@ -11,22 +11,22 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark">BH</span><span>BYTEHARBOR <b>STUDIO</b></span></a>
-  <div class="top-actions"><span class="local-badge">● LOCAL PROJECT</span><button id="exportBtn" class="export-btn" disabled>Export video</button></div>
+  <div class="top-actions"><span class="save-state"><i></i> Saved on this device</span><button id="exportBtn" class="export-btn" disabled><span>⇧</span> Export</button></div>
 </header>
 <main class="workspace">
   <aside class="left-panel">
-    <div class="panel-title"><span>MEDIA</span><span class="muted">01</span></div>
+    <div class="panel-title"><span>Media</span><span class="muted">Library</span></div>
     <label class="import-card" for="videoInput"><span class="import-icon">＋</span><strong>Import video</strong><small>Choose a video from your device</small></label>
     <input id="videoInput" type="file" accept="video/*" hidden>
     <div id="mediaItem" class="media-item empty-media">Your media will appear here.</div>
-    <div class="panel-title tools-title"><span>EDIT TOOLS</span></div>
-    <button class="tool-button active" data-tool="select">↖ <span>Select clip</span></button>
-    <button class="tool-button" data-tool="text">T <span>Text overlay</span></button>
-    <button class="tool-button" data-tool="trim">◫ <span>Trim video</span></button>
+    <div class="panel-title tools-title"><span>Quick tools</span></div>
+    <button class="tool-button active" data-tool="select"><b>↖</b> <span>Select</span></button>
+    <button class="tool-button" data-tool="text"><b>T</b> <span>Text</span></button>
+    <button class="tool-button" data-tool="trim"><b>◫</b> <span>Trim</span></button>
     <div class="panel-note">Your video stays on this device while you edit. Nothing uploads automatically.</div>
   </aside>
   <section class="editor">
-    <div class="preview-heading"><div><strong>Preview</strong><span id="previewStatus">Import a video to begin</span></div><span class="preview-format">16:9 · Preview</span></div>
+    <div class="preview-heading"><div><strong>Player</strong><span id="previewStatus">Your project preview</span></div><div class="preview-tools"><span class="preview-format">16:9 · Preview</span><span class="preview-live">● LIVE PREVIEW</span></div></div>
     <div class="preview-stage">
       <div class="preview-inner">
         <canvas id="previewCanvas" width="1280" height="720" aria-label="Video preview"></canvas>
@@ -47,13 +47,13 @@
     </section>
   </section>
   <aside class="right-panel">
-    <div class="panel-title"><span>PROPERTIES</span><span class="muted">CLIP</span></div>
+    <div class="panel-title"><span>Inspector</span><span class="muted">Properties</span></div>
     <div class="property-group"><label for="projectName">Project name</label><input id="projectName" value="Untitled project" maxlength="60"></div>
-    <div class="property-group"><label for="overlayText">Text overlay</label><textarea id="overlayText" rows="3" placeholder="Type a title or caption..."></textarea><small>Text is included in the exported video.</small></div>
+    <div class="property-group"><label for="overlayText">Text & captions</label><textarea id="overlayText" rows="3" placeholder="Type a title or caption..."></textarea><small>Text is included in the exported video.</small></div>
     <div class="property-group"><label for="textPosition">Text position</label><select id="textPosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom" selected>Bottom</option></select></div>
     <div class="property-group"><label for="textSize">Text size</label><input id="textSize" type="range" min="24" max="88" value="48"><small id="textSizeValue">48 px</small></div>
     <div class="property-group"><label for="aspectSelect">Canvas format</label><select id="aspectSelect"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select></div>
-    <div class="export-info"><strong>Export settings</strong><span>WebM · browser-rendered</span><small>MP4 export and advanced multi-track editing are planned next. Export duration depends on your device.</small></div>
+    <div class="export-info"><strong>Export format</strong><span>WEBM · 720p / 1080p preview</span><small>Rendering happens in your browser. Your original media stays on your device.</small></div>
   </aside>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
