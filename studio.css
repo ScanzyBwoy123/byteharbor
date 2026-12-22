@@ -137,3 +137,5 @@ button,input,select,textarea{font:inherit}
 .timeline-actions button:disabled{opacity:.48}
 .trim-controls input:disabled{opacity:.45}
 @media(max-width:680px){.caption-style-controls{grid-template-columns:1fr 1fr}.caption-style-controls label:last-child{grid-column:1/-1}}
+
+.save-export-btn{background:#242f3a;color:#a9e8ff;border:1px solid #3c7189;margin-left:6px}.save-export-btn[hidden]{display:none!important}@media(max-width:680px){.top-actions{gap:6px}.save-export-btn{padding:8px 9px;min-width:0}}
