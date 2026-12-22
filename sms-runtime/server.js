@@ -31,6 +31,17 @@ const encrypt = value => {
   return { ciphertext: data.toString('base64'), iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64') };
 };
 const mask = value => String(value || '').replace(/\b\d{4,8}\b/g, '[OTP]');
+const decrypt = row => {
+  const key = Buffer.from(process.env.SMS_ENCRYPTION_KEY, 'base64');
+  if (key.length !== 32) throw new Error('Invalid encryption key');
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(row.body_iv, 'base64'));
+  decipher.setAuthTag(Buffer.from(row.body_tag, 'base64'));
+  return Buffer.concat([decipher.update(Buffer.from(row.body_ciphertext, 'base64')), decipher.final()]).toString('utf8');
+};
+const audit = async (ownerId, deviceId, eventType, metadata = {}) => {
+  const { error } = await db.from('sms_audit_logs').insert({ owner_id:ownerId, device_id:deviceId || null, event_type:eventType, metadata });
+  if (error) console.error('SMS audit write failed:', eventType, error.code || 'unknown');
+};
 
 async function owner(req, res, next) {
   if (!configured) return res.status(503).json({ error: 'SMS runtime is not configured.' });
