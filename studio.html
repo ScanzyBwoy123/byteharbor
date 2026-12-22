@@ -50,6 +50,19 @@
     <div class="panel-title"><span>Inspector</span><span class="muted">Properties</span></div>
     <div class="property-group"><label for="projectName">Project name</label><input id="projectName" value="Untitled project" maxlength="60"></div>
     <div class="property-group"><label for="overlayText">Text & captions</label><textarea id="overlayText" rows="3" placeholder="Type a title or caption..."></textarea><small>Text is included in the exported video.</small></div>
+    <section class="feature-card caption-card">
+      <div class="feature-heading"><strong>Subtitles & captions</strong><span>Timed text</span></div>
+      <div class="caption-inputs"><label>Caption text<textarea id="captionText" rows="2" placeholder="Type what is being said..."></textarea></label><div class="caption-time"><label>Start (sec)<input id="captionStart" type="number" min="0" step="0.1" value="0"></label><label>End (sec)<input id="captionEnd" type="number" min="0.1" step="0.1" value="3"></label></div><button id="addCaptionBtn" class="feature-button">＋ Add caption</button></div>
+      <div id="captionList" class="caption-list"><span class="empty-feature">Your timed captions will appear here.</span></div>
+    </section>
+    <section class="feature-card generator-card">
+      <div class="feature-heading"><strong>Text generator</strong><span>Quick ideas</span></div>
+      <label for="generatorTopic">What is your video about?</label><textarea id="generatorTopic" rows="2" placeholder="Example: My first day at nursing school"></textarea>
+      <label for="generatorStyle">Writing style</label><select id="generatorStyle"><option value="hook">Viral hook</option><option value="motivational">Motivational</option><option value="story">Storytelling</option><option value="promo">Promotion</option><option value="minimal">Minimal</option></select>
+      <button id="generateTextBtn" class="feature-button">✦ Generate text ideas</button>
+      <div id="generatedIdeas" class="generated-ideas" aria-live="polite"></div>
+      <small>Generates editable starter copy locally. It does not use an AI service.</small>
+    </section>
     <div class="property-group"><label for="textPosition">Text position</label><select id="textPosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom" selected>Bottom</option></select></div>
     <div class="property-group"><label for="textSize">Text size</label><input id="textSize" type="range" min="24" max="88" value="48"><small id="textSizeValue">48 px</small></div>
     <div class="property-group"><label for="aspectSelect">Canvas format</label><select id="aspectSelect"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select></div>
