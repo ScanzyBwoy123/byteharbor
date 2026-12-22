@@ -117,3 +117,10 @@ button,input,select,textarea{font:inherit}
 
 /* Keep the empty-state overlay hidden after a video is imported. */
 .empty-preview[hidden]{display:none!important}
+
+/* Native video is the visible preview; canvas remains the export renderer. */
+.preview-inner{position:relative}
+#previewVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050505;z-index:1}
+.preview-inner canvas{display:none!important}
+#textPreview{z-index:2}
+.caption-preview{position:absolute;z-index:3;left:5%;right:5%;bottom:7%;text-align:center;color:#fff;font-size:clamp(17px,2.8vw,34px);font-weight:850;line-height:1.2;text-shadow:0 2px 4px #000,0 3px 12px #000;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:none}
