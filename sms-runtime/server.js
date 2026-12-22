@@ -70,11 +70,9 @@ app.post('/api/device/pair', async (req,res) => {
   const code = String(req.body?.code || '').trim().toUpperCase();
   const deviceId = crypto.randomUUID(), token = crypto.randomBytes(32).toString('base64url');
   if (!/^[A-F0-9]{8}$/.test(code)) return res.status(400).json({ error:'Invalid pairing code.' });
-  const { data: pairing, error } = await db.from('sms_pairing_codes').select('*').eq('code_hash',sha(code)).is('used_at',null).gt('expires_at',new Date().toISOString()).maybeSingle();
-  if (error || !pairing) return res.status(400).json({ error:'Pairing code is invalid, expired, or already used.' });
-  const { error: insertError } = await db.from('sms_devices').insert({ id:deviceId, owner_id:pairing.owner_id, device_name:pairing.device_name, device_kind:pairing.device_kind, token_hash:sha(token), last_seen_at:new Date().toISOString() });
-  if (insertError) return res.status(500).json({ error:'Could not register device.' });
-  await db.from('sms_pairing_codes').update({ used_at:new Date().toISOString() }).eq('id',pairing.id).is('used_at',null);
+  const { data, error } = await db.rpc('sms_claim_pairing_code', { p_code_hash:sha(code), p_device_id:deviceId, p_token_hash:sha(token) });
+  if (error) return res.status(500).json({ error:'Could not complete device pairing.' });
+  if (!data || data.length === 0) return res.status(400).json({ error:'Pairing code is invalid, expired, or already used.' });
   res.status(201).json({ deviceId, deviceToken:token, warning:'Store this token securely. It is shown once.' });
 });
 
@@ -98,7 +96,29 @@ app.post('/api/device/messages', device, async (req,res) => {
   });
   if (error && error.code!=='23505') return res.status(500).json({ error:'Could not store SMS record.' });
   await db.from('sms_devices').update({ last_seen_at:new Date().toISOString() }).eq('id',req.device.id);
+  if (!error) await audit(req.device.owner_id, req.device.id, m.direction === 'inbound' ? 'sms_received' : 'sms_sent', { is_otp:/\\b\\d{4,8}\\b/.test(m.body) });
   res.status(202).json({ accepted:true, maskedPreview:mask(m.body) });
+});
+
+app.get('/api/messages', owner, async (req,res) => {
+  const rawLimit = Number(req.query.limit || 50);
+  const limit = Number.isInteger(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 50;
+  const { data, error } = await db.from('sms_messages')
+    .select('id,device_id,direction,phone_number,preview,is_otp,received_at,body_ciphertext,body_iv,body_tag')
+    .eq('owner_id', req.ownerId)
+    .order('received_at', { ascending:false })
+    .limit(limit);
+  if (error) return res.status(500).json({ error:'Could not load SMS history.' });
+  const reveal = req.query.reveal === 'true';
+  const messages = (data || []).map(row => {
+    const item = { id:row.id, deviceId:row.device_id, direction:row.direction, phoneNumber:row.phone_number, preview:row.preview, isOtp:row.is_otp, receivedAt:row.received_at };
+    if (reveal) {
+      try { item.body = decrypt(row); } catch { item.body = null; }
+    }
+    return item;
+  });
+  if (reveal) await audit(req.ownerId, null, 'message_body_revealed', { count:messages.length });
+  res.json({ messages });
 });
 
 app.get('/api/devices', owner, async (req,res) => {
@@ -110,6 +130,7 @@ app.delete('/api/devices/:id', owner, async (req,res) => {
   const { data,error }=await db.from('sms_devices').update({revoked_at:new Date().toISOString()}).eq('id',req.params.id).eq('owner_id',req.ownerId).is('revoked_at',null).select('id').maybeSingle();
   if(error) return res.status(500).json({error:'Could not revoke device.'});
   if(!data) return res.status(404).json({error:'Device not found.'});
+  await audit(req.ownerId, data.id, 'device_revoked');
   res.json({revoked:true,deviceId:data.id});
 });
 
