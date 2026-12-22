@@ -29,9 +29,11 @@
     <div class="preview-heading"><div><strong>Player</strong><span id="previewStatus">Your project preview</span></div><div class="preview-tools"><span class="preview-format">16:9 · Preview</span><span class="preview-live">● LIVE PREVIEW</span></div></div>
     <div class="preview-stage">
       <div class="preview-inner">
-        <canvas id="previewCanvas" width="1280" height="720" aria-label="Video preview"></canvas>
+        <video id="previewVideo" playsinline preload="metadata" aria-label="Video preview"></video>
+        <canvas id="previewCanvas" width="1280" height="720" aria-label="Video export renderer"></canvas>
         <div id="emptyPreview" class="empty-preview"><div class="play-symbol">▶</div><strong>Your canvas is ready</strong><span>Import a video to start creating.</span></div>
         <div id="textPreview" class="text-preview"></div>
+        <div id="captionPreview" class="caption-preview" aria-live="off"></div>
       </div>
     </div>
     <div class="transport">
