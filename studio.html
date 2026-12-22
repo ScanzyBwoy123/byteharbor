@@ -71,6 +71,20 @@
     <div class="export-info"><strong>Export format</strong><span>WEBM · 720p / 1080p preview</span><small>Rendering happens in your browser. Your original media stays on your device.</small></div>
   </aside>
 </main>
+<section id="templatesView" class="templates-view" hidden>
+  <div class="templates-top"><label class="template-search"><span>⌕</span><input id="templateSearch" type="search" placeholder="Search ByteHarbor templates"></label><button id="autoCutBtn" class="autocut-btn"><span>▣</span> AutoCut</button></div>
+  <div class="templates-heading"><h2>Categories</h2><button id="categoryToggle" aria-label="Collapse categories">⌃</button></div>
+  <div id="templateCategories" class="template-categories"></div>
+  <div class="template-results-heading"><strong id="templateResultsTitle">For You</strong><span id="templateCount"></span></div>
+  <div id="templateGrid" class="template-grid"></div>
+</section>
+<nav class="studio-nav" aria-label="Studio navigation">
+  <button class="studio-nav-item active" data-view="edit"><span>✂</span><small>Edit</small></button>
+  <button class="studio-nav-item" data-view="templates"><span>▦</span><small>Templates</small></button>
+  <button class="studio-nav-item" data-view="ai"><span>✧</span><small>AI Lab</small></button>
+  <button class="studio-nav-item" data-view="library"><span>▱</span><small>Library</small></button>
+  <button class="studio-nav-item" data-view="me"><span>♙</span><small>Me</small></button>
+</nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="studio.js"></script>
 </body>
