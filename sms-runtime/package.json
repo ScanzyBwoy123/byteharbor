@@ -1,0 +1,16 @@
+{
+  "name": "byteharbor-sms-runtime",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated, consent-based SMS device gateway for ByteHarbor",
+  "main": "server.js",
+  "engines": { "node": ">=22 <23" },
+  "scripts": { "start": "node server.js", "check": "node --check server.js" },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.0",
+    "cors": "2.8.5",
+    "express": "4.21.2",
+    "express-rate-limit": "7.5.1",
+    "helmet": "8.1.0"
+  }
+}
