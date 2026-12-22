@@ -11,7 +11,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html"><span class="brand-mark">BH</span><span>BYTEHARBOR <b>STUDIO</b></span></a>
-  <div class="top-actions"><span class="save-state"><i></i> Saved on this device</span><button id="exportBtn" class="export-btn" disabled><span>⇧</span> Export</button><button id="saveExportBtn" class="export-btn save-export-btn" hidden>↓ Save video</button></div>
+  <div class="top-actions"><span class="save-state"><i></i> Saved on this device</span><button id="exportBtn" class="export-btn" disabled><span>⇧</span> Export</button><button id="saveExportBtn" class="export-btn save-export-btn" hidden>↓ Save video</button><button id="extractAudioBtn" class="export-btn audio-export-btn" disabled>♫ Save audio</button></div>
 </header>
 <main class="workspace">
   <aside class="left-panel">
@@ -67,7 +67,7 @@
     </section>
     <div class="property-group"><label for="textPosition">Text position</label><select id="textPosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom" selected>Bottom</option></select></div>
     <div class="property-group"><label for="textSize">Text size</label><input id="textSize" type="range" min="24" max="88" value="48"><small id="textSizeValue">48 px</small></div>
-    <div class="property-group"><label for="aspectSelect">Canvas format</label><select id="aspectSelect"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select></div>
+    <div class="property-group"><label for="aspectSelect">Canvas format</label><select id="aspectSelect"><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="1:1">Square · 1:1</option></select></div><div class="property-group"><label for="referenceLook">Reference look</label><select id="referenceLook"><option value="none">Original</option><option value="capcut">CapCut-inspired glow</option></select><small>Warm highlights, deeper contrast and a soft cinematic tone.</small></div>
     <div class="export-info"><strong>Export format</strong><span>WEBM · 720p / 1080p preview</span><small>Rendering happens in your browser. Your original media stays on your device.</small></div>
   </aside>
 </main>
