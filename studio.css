@@ -114,3 +114,6 @@ button,input,select,textarea{font:inherit}
 .idea-item:hover{border-color:#4c9b7c;background:#26352e}
 .generator-card>small{font-size:8px;color:#858585;line-height:1.5}
 @media(max-width:680px){.feature-card{margin:14px 0}.caption-time{grid-template-columns:1fr 1fr}}
+
+/* Keep the empty-state overlay hidden after a video is imported. */
+.empty-preview[hidden]{display:none!important}
