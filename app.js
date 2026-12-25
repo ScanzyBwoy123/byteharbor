@@ -274,7 +274,41 @@ async function loadResources() {
 }
 
 document.getElementById("refresh").addEventListener("click",loadResources);
-document.getElementById("restart-preview").addEventListener("click",() => notify("Restart controls are not enabled yet."));
+async function restartNorthflankService(serviceName) {
+  if (!window.confirm("Restart " + serviceName + " now? Its running container will briefly go offline. Saved /data storage and WhatsApp credentials will not be intentionally changed.")) return;
+  const buttons = serviceName === "NexaBot"
+    ? [document.getElementById("restart-nexabot-service"), document.getElementById("restart-preview")]
+    : [document.getElementById("restart-wa-autobot-service")];
+  buttons.filter(Boolean).forEach(button => { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = "Restarting…"; });
+  notify("Sending restart request for " + serviceName + "…");
+  try {
+    const response = await developerFetch(API + "/api/northflank/restart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ serviceName })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error || "Restart request failed.");
+    notify(serviceName + " restart accepted by Northflank.");
+    showConsole(serviceName + " restart accepted. Refreshing deployment status and logs…");
+    await loadSelectedServiceDetails();
+    await loadLogs(true);
+  } catch (error) {
+    notify("Could not restart " + serviceName + ": " + error.message);
+    showConsole("Restart failed for " + serviceName + ": " + error.message);
+  } finally {
+    buttons.filter(Boolean).forEach(button => { button.disabled = false; button.textContent = button.dataset.originalText || (button.id === "restart-preview" ? "↻" : "Restart"); });
+  }
+}
+document.getElementById("restart-preview").addEventListener("click", () => {
+  if (!selectedService()) return notify("Select a Northflank service first.");
+  const selected = servicePicker.options[servicePicker.selectedIndex]?.textContent || "";
+  const name = selected.split(" · ")[0].trim();
+  if (!["nexabot", "wa-autobot"].includes(name.toLowerCase())) return notify("Restart is limited to NexaBot and WA-AutoBot.");
+  restartNorthflankService(name.toLowerCase() === "nexabot" ? "NexaBot" : "WA-AutoBot");
+});
+document.getElementById("restart-nexabot-service").addEventListener("click", () => restartNorthflankService("NexaBot"));
+document.getElementById("restart-wa-autobot-service").addEventListener("click", () => restartNorthflankService("WA-AutoBot"));
 document.getElementById("stop-preview").addEventListener("click",() => notify("Stop controls are not enabled yet."));
 document.getElementById("more-preview").addEventListener("click",() => notify("More service controls are coming next."));
 document.getElementById("search-logs").addEventListener("click",() => loadLogs());
