@@ -37,7 +37,7 @@
  const URL="https://dchmgbhywyvprnhcjuma.supabase.co";
  const KEY="sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99";
  const ADMIN="scanzybwoy8@gmail.com";
- const API="https://dangote-host-api.ddangote701.workers.dev";
+ const API="https://uni-chat-security-api.ddangote701.workers.dev";
  const db=window.supabase.createClient(URL,KEY);
  const $=id=>document.getElementById(id);
  let session=null;
@@ -69,11 +69,11 @@
    const response=await fetch(API+"/api/security/summary",{headers:{Authorization:"Bearer "+data.session.access_token,Accept:"application/json"},cache:"no-store"});
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.error||"Monitoring backend is not configured yet.");
-   $("connection").textContent=result.connected?"Connected":"Unavailable";
-   $("connection-note").textContent=result.message||"Read-only monitoring";
-   $("alert-count").textContent=String(result.alertCount??"—");
-   $("last-checked").textContent=new Date().toLocaleTimeString();
-   $("events").textContent=result.events?.length?result.events.map(item=>item.summary||"Security event").join("\n"):"No matching events returned for the selected window.";
+   $("connection").textContent=result.configured?"Connected":"Unavailable";
+   $("connection-note").textContent="Read-only · last 24 hours";
+   $("alert-count").textContent=String(result.riskAlerts??"—");
+   $("last-checked").textContent=new Date(result.checkedAt||Date.now()).toLocaleTimeString();
+   $("events").textContent=result.events?.length?result.events.map(item=>[item.timestamp,item.source,item.action||item.path||"Security event","Risk: "+item.risk].filter(Boolean).join(" · ")).join("\n"):"No matching events returned for the selected window.";
    $("feedback").textContent="Security check completed.";
   }catch(error){
    $("connection").textContent="Not connected";
