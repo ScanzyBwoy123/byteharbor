@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>ByteHarbor — Uni-Chat Security Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#263b55;--muted:#91a4bb;--text:#edf5ff;--accent:#42d8b2;--blue:#72aaff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#17334d 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:22px 18px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:800}.mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#42d8b2,#397eea);color:#061321;font-weight:900}.back{color:#a9bdd2;font-size:13px}.hero{padding:34px 0 22px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.12;margin:9px 0}.hero p{color:var(--muted);max-width:720px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{background:linear-gradient(155deg,#14263d,var(--panel));border:1px solid var(--line);border-radius:15px;padding:17px}.card small{display:block;color:var(--muted);font-size:12px}.card strong{display:block;font-size:20px;margin:8px 0}.section{margin-top:20px}.section h2{font-size:17px;margin:0 0 12px}.statusline{display:flex;align-items:center;gap:9px;font-size:13px;color:#f0ca7d}.dot{width:8px;height:8px;border-radius:50%;background:#d6a84f}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.button{border:1px solid var(--line);background:#172a42;color:var(--text);padding:10px 14px;border-radius:9px;font:inherit;font-size:13px;cursor:pointer}.primary{background:var(--accent);border-color:var(--accent);color:#061a18;font-weight:800}.button:disabled{opacity:.55;cursor:wait}input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;background:#091525;color:var(--text);padding:10px;font:inherit;margin:7px 0 10px}.feedback{font-size:12px;color:#b9c9dc;min-height:20px}.event-empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px}.notice{margin-top:15px;border:1px solid #31506a;background:#10263a;border-radius:12px;padding:14px;color:#b8cce0;font-size:12px}.notice b{color:#eff7ff}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;color:#71869e;font-size:11px}@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:17px 14px 40px}.top{align-items:flex-start}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><a class="brand" href="index.html"><span class="mark">B</span> ByteHarbor <span style="color:#8fa7c0;font-weight:500">/ Security</span></a><a class="back" href="control.html">← Control Centre</a></header>
+<main>
+<section class="hero"><div class="eyebrow">PROTECTED PROJECT · READ-ONLY</div><h1>Uni-Chat Security Monitor</h1><p>Security monitoring for the Uni-Chat Supabase project. The first release is designed for read-only event inspection and risk alerts; it will not block users, change accounts, or inspect private messages.</p></section>
+<section class="grid" aria-label="Monitor status">
+<article class="card"><small>Monitoring connection</small><strong id="connection">Not connected</strong><small id="connection-note">Backend setup is required</small></article>
+<article class="card"><small>Risk alerts</small><strong id="alert-count">—</strong><small>Available after log access is configured</small></article>
+<article class="card"><small>Last checked</small><strong id="last-checked">—</strong><small>Real check time only</small></article>
+</section>
+<section class="section panel" id="access-panel">
+<div class="row"><div><div class="eyebrow">ADMIN ACCESS</div><h2 style="margin:6px 0">Sign in to the security console</h2></div><span class="muted">Administrator: scanzybwoy8@gmail.com</span></div>
+<p class="muted">Use the authorized ByteHarbor developer email. A secure sign-in link will be sent to that inbox.</p>
+<form id="login-form"><label for="admin-email" class="muted">Administrator email</label><input id="admin-email" type="email" value="scanzybwoy8@gmail.com" autocomplete="email" required><button class="button primary" type="submit">Send sign-in link</button></form>
+<p id="feedback" class="feedback" aria-live="polite"></p>
+<div class="row"><span id="signed-in" class="muted">Signed out</span><div><button id="refresh" class="button" type="button" disabled>Check monitor</button> <button id="signout" class="button" type="button" hidden>Sign out</button></div></div>
+</section>
+<section class="section panel"><div class="row"><h2>Security events</h2><span class="muted">No sample or fabricated events</span></div><div id="events" class="event-empty">Sign in and connect the protected monitoring backend to load real security events.</div></section>
+<div class="notice"><b>Setup status:</b> The ByteHarbor page is connected to the existing developer sign-in system. Live Supabase log access still requires a dedicated read-only Management API token stored as a Cloudflare Worker secret. Do not paste that token into this page or into chat. Email alert delivery is not active until a secure mail provider is configured.</div>
+</main>
+<footer>ByteHarbor · Uni-Chat Security Monitor · Read-only foundation</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const URL="https://dchmgbhywyvprnhcjuma.supabase.co";
+ const KEY="sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99";
+ const ADMIN="scanzybwoy8@gmail.com";
+ const API="https://dangote-host-api.ddangote701.workers.dev";
+ const db=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ let session=null;
+ function setSession(value){
+  session=value;
+  const allowed=!!value?.user&&value.user.email?.toLowerCase()===ADMIN;
+  $("signed-in").textContent=allowed?"Signed in as "+ADMIN:"Signed out";
+  $("login-form").hidden=allowed;
+  $("refresh").disabled=!allowed;
+  $("signout").hidden=!allowed;
+  if(value?.user&&!allowed){db.auth.signOut();$("feedback").textContent="This account is not authorized for the security console.";}
+ }
+ $("login-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const email=$("admin-email").value.trim().toLowerCase();
+  if(email!==ADMIN){$("feedback").textContent="Use the authorized administrator email.";return;}
+  $("feedback").textContent="Sending secure sign-in link…";
+  const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  $("feedback").textContent=error?"Sign-in link failed: "+error.message:"Sign-in link sent. Open it on this device.";
+ });
+ db.auth.onAuthStateChange((_event,value)=>setSession(value));
+ db.auth.getSession().then(({data})=>setSession(data.session));
+ $("signout").addEventListener("click",async()=>{await db.auth.signOut();});
+ $("refresh").addEventListener("click",async()=>{
+  const button=$("refresh");button.disabled=true;button.textContent="Checking…";
+  try{
+   const {data}=await db.auth.getSession();
+   if(!data.session||data.session.user.email?.toLowerCase()!==ADMIN)throw new Error("Administrator sign-in expired.");
+   const response=await fetch(API+"/api/security/summary",{headers:{Authorization:"Bearer "+data.session.access_token,Accept:"application/json"},cache:"no-store"});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||"Monitoring backend is not configured yet.");
+   $("connection").textContent=result.connected?"Connected":"Unavailable";
+   $("connection-note").textContent=result.message||"Read-only monitoring";
+   $("alert-count").textContent=String(result.alertCount??"—");
+   $("last-checked").textContent=new Date().toLocaleTimeString();
+   $("events").textContent=result.events?.length?result.events.map(item=>item.summary||"Security event").join("\n"):"No matching events returned for the selected window.";
+   $("feedback").textContent="Security check completed.";
+  }catch(error){
+   $("connection").textContent="Not connected";
+   $("connection-note").textContent=error.message;
+   $("feedback").textContent=error.message;
+  }finally{button.disabled=false;button.textContent="Check monitor";}
+ });
+})();
+</script>
+</body></html>
